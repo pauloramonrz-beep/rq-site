@@ -452,12 +452,12 @@ function contabClientes(){return myClients().filter(function(c){var r=(c.trib||{
 function seedContab(){if(db.contabV)return;db.contabV=1;db.contab=db.contab||{};var c=contabClientes()[0];if(!c)return;var y=NX.ym().slice(0,4),cur=+NX.ym().slice(5);
   for(var m=1;m<cur;m++){var k=y+'-'+String(m).padStart(2,'0'),et={};ETAPAS.forEach(function(e2,i){et[e2[0]]=m<cur-2?'ok':(m===cur-2?(i<5?'ok':'pend'):(i===0?'agu':'pend'));});if(m<cur-2)et.folha='ok';db.contab[c.id]=db.contab[c.id]||{};db.contab[c.id][k]={et:et,obs:'',por:'Paulo',em:new Date().toISOString()};}persist();}
 S.ct=S.ct||{ano:NX.ym().slice(0,4)};
-/* leva para o fechamento mensal o que está no controle da diretoria: até 'lançado até' os lançamentos estão feitos;
+/* v2 — leva para o fechamento mensal o que está no controle da diretoria: até 'lançado até' os lançamentos estão feitos;
    balancete e revisão contam como feitos quando o balanço do ano está fechado; documentação recebida até 'recebido até'.
    Só preenche etapas ainda pendentes (nunca desfaz o que a equipe marcou). */
 function ctSync(c){var K=c.contabCtl;if(!K)return false;db.contab=db.contab||{};var M=db.contab[c.id]=db.contab[c.id]||{},ref=((db.rqCfg||{}).contabDir||{}).ref||NX.shiftMonth(NX.ym(),-1),ini=String(K.ent||'2023-01').slice(0,7);if(ini<'2023-01')ini='2023-01';var mud=false;
   for(var m=ini;m<=ref;m=NX.shiftMonth(m,1)){var y=m.slice(0,4),b=(K.bal||{})[y]||{},lan=K.lanAte&&m<=K.lanAte,doc=lan||(K.docAte&&m<=K.docAte)||(K.of==='ATIVADO'),bal=lan&&(b.s==='F'||b.s==='J');
-    var want={docs:doc,concil:lan,lanc:lan,folha:lan,fiscal:lan,balanc:bal,revisao:bal&&b.s==='F'};if(!Object.keys(want).some(function(k){return want[k];}))continue;
+    var want={docs:doc,concil:lan,lanc:lan,folha:lan,fiscal:lan,balanc:lan,revisao:bal&&b.s==='F'};if(!Object.keys(want).some(function(k){return want[k];}))continue;
     var x=M[m]=M[m]||{et:{},obs:'',por:'Importação do controle',em:new Date().toISOString()};x.et=x.et||{};Object.keys(want).forEach(function(k){if(want[k]&&x.et[k]!=='ok'&&x.et[k]!=='na'){x.et[k]='ok';mud=true;}});
     if(b.s==='J'&&b.n&&m.slice(5)==='12'&&(x.obs||'').indexOf(b.n)<0){x.obs=(x.obs?x.obs+' · ':'')+'Balanço a ajustar: '+b.n;mud=true;}}
   return mud;}
