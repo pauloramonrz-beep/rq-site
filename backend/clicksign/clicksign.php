@@ -142,6 +142,11 @@ if (trim((string) $CFG['clicksign']['token']) === '') {
 $acao = $_GET['acao'] ?? '';
 $conf = trim((string) $CFG['clicksign']['token']) !== '';
 
+if ($acao === 'status' && isset($_GET['testar']) && $conf) {
+  $base = $CFG['hosts'][$CFG['clicksign']['ambiente'] === 'producao' ? 'producao' : 'sandbox'];
+  $r = http('GET', $base . '/envelopes?page[size]=1', ['Authorization: ' . $CFG['clicksign']['token'], 'Accept: application/vnd.api+json']);
+  resp(200, ['ok' => true, 'chave_aceita' => $r['code'] === 200, 'http' => $r['code']]);
+}
 if ($acao === 'status') resp(200, ['ok' => true, 'configurado' => $conf, 'config_erro' => $CFG_ERRO, 'ambiente' => $CFG['clicksign']['ambiente'] === 'producao' ? 'producao' : 'sandbox', 'curl' => function_exists('curl_init'), 'iconv' => function_exists('iconv')]);
 if (!$conf) falha(503, 'O Clicksign ainda não foi configurado no serviço.');
 $u = equipe();
