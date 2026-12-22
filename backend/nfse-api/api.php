@@ -17,8 +17,8 @@ date_default_timezone_set('America/Manaus');
 
 /* ---------------- configuração ---------------- */
 $CFG = [
-  'supabase_url' => '' /* URL do Supabase da RQ */,
-  'supabase_key' => '' /* chave pública do Supabase da RQ */,
+  'supabase_url' => 'https://ciylpjtxhvdmvapeatcd.supabase.co' /* Supabase da RQ (São Paulo) */,
+  'supabase_key' => 'sb_publishable_D43CEVQ6XVIQIs3sYfY6Mw_MoQOMNGp' /* chave publicável */,
   'origens'      => ['https://rqcontabilidade.com.br', 'https://www.rqcontabilidade.com.br'], // para testes locais, acrescente http://localhost:8765 no config.local.php
   'dados'        => null, // pasta fora do public_html; null = automático
   'sefin'        => ['producao' => 'https://sefin.nfse.gov.br/SefinNacional', 'restrita' => 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional'],
@@ -37,7 +37,9 @@ function dig(?string $s): string { return preg_replace('/\D/', '', (string) $s);
 function xe($s): string { return htmlspecialchars((string) $s, ENT_XML1 | ENT_QUOTES, 'UTF-8'); }
 function pasta_dados(): string {
   global $CFG;
-  $d = $CFG['dados'] ?: (dirname((string) ($_SERVER['DOCUMENT_ROOT'] ?? __DIR__)) . '/rq_nfse_dados');
+  $casa = (function_exists('posix_getpwuid') && function_exists('posix_geteuid')) ? (string) ((posix_getpwuid(posix_geteuid()) ?: [])['dir'] ?? '') : '';
+  if ($casa === '' || !is_dir($casa)) $casa = dirname((string) ($_SERVER['DOCUMENT_ROOT'] ?? __DIR__));
+  $d = $CFG['dados'] ?: ($casa . '/rq_nfse_dados');
   if (!is_dir($d) && !@mkdir($d, 0700, true)) falha(500, 'Não consegui criar a pasta de dados protegida.');
   foreach (['certs', 'seq', 'tmp'] as $s) if (!is_dir("$d/$s")) @mkdir("$d/$s", 0700, true);
   return $d;
