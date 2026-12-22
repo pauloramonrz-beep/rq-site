@@ -133,7 +133,7 @@
       ed = S.edit && o.podeEditar;
       var a = document.activeElement, wq = a && a.id === 'cdq', p = wq ? a.selectionStart : 0;
       el.innerHTML = '<div class="cdir"><div class="hd"><span class="ref">' + (ed ? 'Mês de referência <input type="month" id="cdref" value="' + D.ref + '">' : 'Mês de referência: <b>' + lab(REF()) + '</b>') + '</span>' + (o.podeEditar ? '<button class="pbtn' + (ed ? ' on' : '') + '" id="cded">' + (ed ? 'Concluir edição' : 'Modo de edição') + '</button>' : '') + '<button class="pbtn" id="cdpr">Imprimir / PDF</button></div>' +
-        '<div class="tb" role="tablist">' + TABS.map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div class="app">' + TABS.filter(function (t) { return t[0] === S.tab; })[0][2]() + '</div></div>';
+        (o.semAbas ? '' : '<div class="tb" role="tablist">' + TABS.map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>') + '<div class="app">' + TABS.filter(function (t) { return t[0] === S.tab; })[0][2]() + '</div></div>';
       if (wq) { var q = el.querySelector('#cdq'); if (q) { q.focus(); try { q.setSelectionRange(p, p); } catch (x) {} } }
     }
     el.onclick = function (ev) { var t = ev.target, c;

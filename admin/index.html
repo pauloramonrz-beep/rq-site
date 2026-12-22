@@ -31,7 +31,7 @@
 <script src="/assets/rq-regras.js?v=202612222310"></script>
 <script src="/assets/rq-consult.js?v=202612221500"></script>
 <script src="/assets/rq-demo.js?v=202612221500"></script>
-<script src="/assets/rq-contabdir.js?v=202612221715"></script>
+<script src="/assets/rq-contabdir.js?v=202612221720"></script>
 <script src="/assets/analise.js?v=202612222310"></script>
 <script src="/assets/relatorios.js?v=202612222310"></script>
 <script src="/assets/nfse.js?v=202612221530"></script>
@@ -452,10 +452,10 @@ function contabClientes(){return myClients().filter(function(c){var r=(c.trib||{
 function seedContab(){if(db.contabV)return;db.contabV=1;db.contab=db.contab||{};var c=contabClientes()[0];if(!c)return;var y=NX.ym().slice(0,4),cur=+NX.ym().slice(5);
   for(var m=1;m<cur;m++){var k=y+'-'+String(m).padStart(2,'0'),et={};ETAPAS.forEach(function(e2,i){et[e2[0]]=m<cur-2?'ok':(m===cur-2?(i<5?'ok':'pend'):(i===0?'agu':'pend'));});if(m<cur-2)et.folha='ok';db.contab[c.id]=db.contab[c.id]||{};db.contab[c.id][k]={et:et,obs:'',por:'Paulo',em:new Date().toISOString()};}persist();}
 S.ct=S.ct||{ano:NX.ym().slice(0,4)};
-function contabil(){seedContab();var Y=S.ct.ano,cs=contabClientes(),cur=NX.ym(),prev=NX.shiftMonth(cur,-1);
+function contabil(){if(S.ctTab&&S.ctTab!=='mensal'){contabDirView();return;}seedContab();var Y=S.ct.ano,cs=contabClientes(),cur=NX.ym(),prev=NX.shiftMonth(cur,-1);
   var lastClosed=function(c){var best='';Object.keys((db.contab||{})[c.id]||{}).forEach(function(k){if(contabStatus(db.contab[c.id][k]).k==='ok'&&k>best)best=k;});return best;};
   var emDia=cs.filter(function(c){var l=lastClosed(c);return l&&l>=NX.shiftMonth(cur,-2);}).length,atras=cs.filter(function(c){var l=lastClosed(c);return !l||l<NX.shiftMonth(cur,-3);}).length,agu=cs.filter(function(c){return contabStatus(contabOf(c.id,prev)).k==='agu';}).length;
-  shell('contabil',head('Controle contábil','Fechamento contábil de cada cliente, mês a mês. Clique em um mês para atualizar as etapas.')+
+  shell('contabil',head('Controle contábil','Fechamento contábil de cada cliente, mês a mês. Clique em um mês para atualizar as etapas.')+ctTabs()+
   '<div class="kpis"><div class="kpi main"><span>Clientes no controle</span><strong>'+cs.length+'</strong></div><div class="kpi"><span>Em dia (até 2 meses)</span><strong style="color:var(--ok)">'+emDia+'</strong></div><div class="kpi"><span>Atrasados (+3 meses)</span><strong style="color:var(--bad)">'+atras+'</strong></div><div class="kpi"><span>Aguardando cliente ('+NX.fcomp(prev)+')</span><strong style="color:#7B3FE4">'+agu+'</strong></div></div>'+
   '<section class="card"><div class="row between" style="margin-bottom:14px;align-items:flex-end"><label>Ano<select id="cty">'+[0,1,2].map(function(i){var a=String(+NX.ym().slice(0,4)-i);return '<option'+(a===Y?' selected':'')+'>'+a+'</option>';}).join('')+'</select></label><div class="legend">'+[['#EEF1F8','Não iniciado'],['#153157','Em andamento'],['#7B3FE4','Aguardando cliente'],['#00A36C','Fechado']].map(function(x){return '<span style="--c:'+x[0]+'">'+x[1]+'</span>';}).join('')+'</div></div>'+
   '<div class="tbl"><table style="min-width:1000px"><thead><tr><th>Cliente</th><th>Último fechamento</th>'+['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].map(function(m){return '<th style="text-align:center;padding:10px 4px">'+m+'</th>';}).join('')+'</tr></thead><tbody>'+
@@ -463,6 +463,7 @@ function contabil(){seedContab();var Y=S.ct.ano,cs=contabClientes(),cur=NX.ym(),
     [1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){var k=Y+'-'+String(m).padStart(2,'0'),fut=k>=cur,s=contabStatus(contabOf(c.id,k));
       return '<td style="padding:4px;text-align:center">'+(fut?'<span style="color:var(--line)">—</span>':'<button data-cc="'+c.id+'|'+k+'" title="'+e(c.nome)+' · '+NX.fcomp(k)+': '+s.t+' ('+s.pct+'%)" style="width:100%;min-width:52px;min-height:36px;border:0;border-radius:8px;cursor:pointer;background:'+s.c+';color:'+s.fg+';font:600 12px DM Sans,sans-serif">'+(s.k==='ok'?'✓':s.pct?s.pct+'%':'·')+'</button>')+'</td>';}).join('')+'</tr>';}).join(''):'<tr><td colspan="14" class="empty">Nenhum cliente do Simples, Presumido ou Real na sua carteira.</td></tr>')+
   '</tbody></table></div></section>');
+  ctTabsBind();
   document.getElementById('cty').onchange=function(ev){S.ct.ano=ev.target.value;contabil();};
   root.querySelectorAll('[data-cc]').forEach(function(b){b.onclick=function(){var p=b.getAttribute('data-cc').split('|');contabDialog(cli(p[0]),p[1]);};});
 }
@@ -3163,7 +3164,7 @@ EX.aniversarios=function(){var L=anvLista(),f=L.filter(function(x){return (!ANV.
   document.getElementById('anvnovo').onclick=function(){dlgAnv(null,null);};
   root.querySelectorAll('[data-anved]').forEach(function(b){b.onclick=function(){var p=b.getAttribute('data-anved').split('|');dlgAnv(cli(p[0]),+p[1]);};});};
 NAVOK.aniversarios=1;NAV_NOVOS.push(['aniversarios','Aniversários',null]);
-NAV_SEC.forEach(function(s){if(s[0]==='Operacional'){s[1].splice(s[1].indexOf('clientes')+1,0,'aniversarios');s[1].splice(s[1].indexOf('licencas')+1,0,'cnd','suframa','certificados');s[1].splice(s[1].indexOf('contabil')+1,0,'contabdir');}});
+NAV_SEC.forEach(function(s){if(s[0]==='Operacional'){s[1].splice(s[1].indexOf('clientes')+1,0,'aniversarios');s[1].splice(s[1].indexOf('licencas')+1,0,'cnd','suframa','certificados');}});
 
 /* ===================== CONTROLE DE CND ===================== */
 var CNDO=[['relatorio','Relatório de situação fiscal'],['receita','Receita Federal'],['sefaz','SEFAZ/AM'],['prefeitura','Prefeitura'],['trabalhista','Trabalhista'],['falencia','Falência e concordata'],['fgts','FGTS']];
@@ -3192,17 +3193,21 @@ EX.cnd=function(){var all=myClients().filter(cliAtivo).slice().sort(function(a,b
     function(fd){CNDO.forEach(function(o){d[o[0]]=fd.get(o[0])||'';});d.verificado=fd.get('verificado')||t;d.validade=fd.get('validade')||'';d.obs=String(fd.get('obs')||'').trim();d.geral=cndGeral(d);c.trib=T;logEq('Atualizou CND',(c.fantasia||c.nome)+' · '+(d.geral||'—'),c.id);persist();EX.cnd();return true;});};});};
 NAVOK.cnd=1;NAV_NOVOS.push(['cnd','Controle de CND',null]);
 /* ===================== PAINEL CONTÁBIL DA DIRETORIA (balanço, lançamentos, documentação, Open Finance) ===================== */
-EX.contabdir=function(){db.rqCfg=db.rqCfg||{};var G=db.rqCfg.contabDir=db.rqCfg.contabDir||{ref:NX.shiftMonth(NX.ym(),-1),atencao:''};
+function contabDirView(){db.rqCfg=db.rqCfg||{};var G=db.rqCfg.contabDir=db.rqCfg.contabDir||{ref:NX.shiftMonth(NX.ym(),-1),atencao:''};
   var CAMPOS=['ent','bal','lanAte','lanObs','docAte','docNA','docObs','of','ofMot','obs'];
   var linha=function(c){var o=JSON.parse(JSON.stringify(c.contabCtl||{}));o.id=c.id;o.cod=+c.codigo||0;o.nome=c.fantasia||c.nome;return o;};
   var D={ref:G.ref,atencao:G.atencao||'',clientes:myClients().filter(function(c){return c.contabCtl;}).map(linha).sort(function(a,b){return a.cod-b.cod;})};
-  shell('contabdir',head('Painel contábil da diretoria','Balanço de cada exercício, lançamentos, documentação recebida e Open Finance de cada cliente.')+'<section class="card" id="cdbox"></section>');
-  RQCD.montar(document.getElementById('cdbox'),{D:D,podeEditar:can('clientesEdit'),
+  shell('contabil',head('Controle contábil','Fechamento mensal, balanço de cada exercício, lançamentos, documentação recebida e Open Finance de cada cliente.')+ctTabs()+'<section class="card" id="cdbox"></section>');ctTabsBind();RQCD.S.tab=S.ctTab;
+  RQCD.montar(document.getElementById('cdbox'),{D:D,semAbas:true,podeEditar:can('clientesEdit'),
     candidatos:myClients().filter(function(c){return cliAtivo(c)&&!c.contabCtl;}).sort(function(a,b){return (+a.codigo||1e9)-(+b.codigo||1e9);}).map(function(c){return [c.id,cliCod(c)+' · '+(c.fantasia||c.nome)];}),
     salvar:function(x){if(!x){G.ref=D.ref;G.atencao=D.atencao;persist();return;}var c=cli(x.id);if(!c)return;var o={};CAMPOS.forEach(function(k){o[k]=x[k];});c.contabCtl=o;persist();},
     remover:function(id){var c=cli(id);if(c){delete c.contabCtl;logEq('Tirou cliente do painel contábil',c.nome,c.id);persist();}},
     incluir:function(id,o){var c=cli(id);if(!c)return null;c.contabCtl=o;logEq('Incluiu cliente no painel contábil',c.nome,c.id);persist();return linha(c);}});};
-NAVOK.contabdir=1;NAV_NOVOS.push(['contabdir','Painel contábil (diretoria)',null]);
+var CT_TABS=[['mensal','Fechamento mensal'],['bal','Balanço'],['lan','Lançamentos'],['doc','Documentação'],['of','Open Finance']];
+function ctTabs(){var t=S.ctTab||'mensal';return '<div class="tabs" role="tablist" style="margin-bottom:14px">'+CT_TABS.map(function(x){return '<button role="tab" data-ctt="'+x[0]+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function ctTabsBind(){root.querySelectorAll('[data-ctt]').forEach(function(b){b.onclick=function(){S.ctTab=b.getAttribute('data-ctt');contabil();};});}
+EX.contabdir=function(){S.ctTab='bal';location.hash='#/contabil';};
+NAVOK.contabdir=1;
 
 /* ===================== CADASTRO SUFRAMA ===================== */
 var SUFS=['CADASTRADO','EM ANÁLISE SUFRAMA','AGUARDANDO DOCUMENTOS','AGUARDANDO PAGAMENTO','INDEFERIDO – EM RECURSO','INDEFERIDO – PENDÊNCIA','INDEFERIDO – SEM RECURSO','NÃO INICIADO','NÃO SE APLICA'];
