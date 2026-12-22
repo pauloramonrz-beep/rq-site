@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/portal.css?v=202612212210">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="/assets/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=20261222" sizes="any">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png?v=20261222">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261222">
 </head>
 <body>
 <div id="root"></div>
@@ -47,7 +47,7 @@ function route(){return (location.hash.replace('#/','')||'painel').split('/');}
 
 /* ---------- LOGIN (real, Supabase) ---------- */
 var DEMO=/[?&]demo=1/.test(location.search);
-function loginBox(inner){root.innerHTML='<div class="login"><div class="box" style="max-width:440px"><a class="logo" href="/"><img src="/assets/logo-rq.png" alt="RQ Contabilidade Empresarial" style="height:58px;display:block"></a>'+inner+'</div></div>';}
+function loginBox(inner){root.innerHTML='<div class="login"><div class="box" style="max-width:440px"><a class="logo" href="/"><img src="/assets/logo-rq.png?v=20261222" alt="RQ Contabilidade Empresarial" style="height:58px;display:block"></a>'+inner+'</div></div>';}
 /* ---------- verificação em duas etapas (TOTP) obrigatória para a equipe ---------- */
 function mfaGate(p,next){var M=NXA.sb.auth.mfa;if(!M||!M.getAuthenticatorAssuranceLevel){next(p);return;}
   M.getAuthenticatorAssuranceLevel().then(function(r){var d=r.data||{};if(d.currentLevel==='aal2'){next(p);return;}
@@ -98,7 +98,7 @@ function login(){
 
 /* ---------- LOGIN DEMONSTRAÇÃO (?demo=1) ---------- */
 function loginDemo(){
-  root.innerHTML='<div class="login"><form class="box" id="lf"><a class="logo" href="/"><img src="/assets/logo-rq.png" alt="RQ Contabilidade Empresarial" style="height:58px;display:block"></a><h1>Painel da equipe</h1>'+
+  root.innerHTML='<div class="login"><form class="box" id="lf"><a class="logo" href="/"><img src="/assets/logo-rq.png?v=20261222" alt="RQ Contabilidade Empresarial" style="height:58px;display:block"></a><h1>Painel da equipe</h1>'+
   '<label>E-mail<input id="le" type="email" required value="paulo@rqcontabilidade.com.br" autocomplete="username"></label>'+
   '<label>Senha<input id="lp" type="password" required value="demo" autocomplete="current-password"></label>'+
   '<button class="btn b-blue" type="submit">Entrar</button><p class="help">Protótipo: qualquer senha entra. Na versão final, cada funcionário terá login próprio.</p></form></div>';
@@ -110,7 +110,7 @@ function loginDemo(){
 /* ---------- LAYOUT ---------- */
 function shell(active,html){
   var nav=([['painel','Painel',0],['clientes','Clientes',newDocs()],['processos','Processos',0],['contabil','Controle contábil',0],['documentos','Documentos',0],['mensagens','Mensagens',unread()],['comunicacoes','Comunicações',0],['lote','Guias em lote',0],['notificacoes','Notificações',0],['lgpd','Privacidade (LGPD)',(db.lgpd||[]).filter(function(r){return r.status!=='concluida';}).length],['agenda','Agenda',0],['obrigacoes','Obrigações',0]]);
-  root.innerHTML='<div class="app"><aside class="side"><a class="logo" href="#/painel"><img src="/assets/logo-rq-branco.png" alt="RQ Contabilidade Empresarial" style="width:150px;max-width:100%;display:block"></a><div class="role">Painel da equipe</div>'+NX.sideToggleHTML()+
+  root.innerHTML='<div class="app"><aside class="side"><a class="logo" href="#/painel"><img src="/assets/logo-rq-branco.png?v=20261222" alt="RQ Contabilidade Empresarial" style="width:150px;max-width:100%;display:block"></a><div class="role">Painel da equipe</div>'+NX.sideToggleHTML()+
   nav.map(function(n){return '<a class="nav" href="#/'+n[0]+'"'+(active===n[0]?' aria-current="page"':'')+'>'+n[1]+(n[2]?'<span class="cnt">'+n[2]+'</span>':'')+'</a>';}).join('')+
   '<div class="foot"><span>'+e(S.user.nome)+'</span>'+(S.user.real?'<a href="/portal/" target="_blank" rel="noopener">Abrir portal do cliente</a>':'<a href="/portal/demo/" target="_blank" rel="noopener">Ver portal do cliente (demo)</a><a href="#" id="reset">Restaurar dados de exemplo</a>')+'<a href="#" id="logout">Sair</a></div></aside><main class="main">'+html+'</main></div>';
   NX.applySide();
@@ -1332,7 +1332,7 @@ function soReal(nome){shell(nome,head('Disponível no acesso real','Este módulo
 function erro(r){if(r&&r.error){NX.toast('Erro: '+r.error.message);return true;}return false;}
 function baixar(nome,conteudo,tipo){var b=new Blob(['\ufeff'+conteudo],{type:tipo||'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();}
 function imprimir(titulo,corpo){var w=window.open('','_blank');if(!w){NX.toast('Libere as janelas pop-up para gerar o PDF.');return;}
-  w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+e(titulo)+'</title><style>body{font:14px/1.6 Calibri,Arial,sans-serif;color:#000;max-width:780px;margin:30px auto;padding:0 24px}header{border-bottom:2px solid #1D4170;padding-bottom:8px;margin-bottom:24px}header b{color:#1D4170;font-size:24px;letter-spacing:2px}header small{display:block;color:#1D4170;font-size:10px;letter-spacing:3px}h1{font-size:18px;color:#1D4170}h2{font-size:15px;color:#1D4170;margin-top:22px}pre{white-space:pre-wrap;font:inherit}footer{border-top:1px solid #1D4170;margin-top:40px;padding-top:6px;font-size:10px;color:#555}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}@media print{button{display:none}}</style></head><body><header><img src="'+location.origin+'/assets/logo-rq.png" alt="RQ Contabilidade Empresarial" style="height:52px"></header>'+corpo+
+  w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+e(titulo)+'</title><style>body{font:14px/1.6 Calibri,Arial,sans-serif;color:#000;max-width:780px;margin:30px auto;padding:0 24px}header{border-bottom:2px solid #1D4170;padding-bottom:8px;margin-bottom:24px}header b{color:#1D4170;font-size:24px;letter-spacing:2px}header small{display:block;color:#1D4170;font-size:10px;letter-spacing:3px}h1{font-size:18px;color:#1D4170}h2{font-size:15px;color:#1D4170;margin-top:22px}pre{white-space:pre-wrap;font:inherit}footer{border-top:1px solid #1D4170;margin-top:40px;padding-top:6px;font-size:10px;color:#555}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}@media print{button{display:none}}</style></head><body><header><img src="'+location.origin+'/assets/logo-rq.png?v=20261222" alt="RQ Contabilidade Empresarial" style="height:52px"></header>'+corpo+
   '<footer>RQ Contabilidade Empresarial Ltda • Rua Padre Severo, 450, Altos – São Jorge, Manaus - AM, 69033-680<br>(92) 98179-8779 • contato@rqcontabilidade.com.br • Contabilidade que impulsiona o futuro.</footer><script>setTimeout(function(){print()},400)<\/script></body></html>');w.document.close();}
 function clientesSel(sel,vazio){return (vazio?'<option value="">'+vazio+'</option>':'')+db.clients.map(function(c){return '<option value="'+c.id+'"'+(sel===c.id?' selected':'')+'>'+e(c.nome)+'</option>';}).join('');}
 
@@ -2679,7 +2679,7 @@ var TV_CSS='.tv{position:fixed;inset:0;z-index:500;background:radial-gradient(ci
  '.tv-pg{flex:1;display:flex;flex-direction:column;gap:1.2vw;min-height:0;animation:tvf .6s ease}@keyframes tvf{from{opacity:0;transform:translateY(8px)}}';
 EX.tv=function(){tvStop();var D=tvDados(),N=3;var NOMES=['Visão geral','Obrigações, setores e agenda','Semana da equipe, onboarding e comercial'];TV.pg=TV.pg%N;
   var clk=function(){var d=new Date();return '<b>'+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b><small>'+(function(x){return x.charAt(0).toUpperCase()+x.slice(1);})(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'</small>';};
-  root.innerHTML='<style>'+TV_CSS+'</style><div class="tv" id="tv"><header class="tv-top"><img src="/assets/logo-rq-branco.png" alt="RQ"><h1>Andamento da equipe<small>Competência '+NX.fcomp(D.comp)+' · prazos em '+NX.monthLabel(NX.ym())+'</small></h1><div class="tv-clock" id="tvclk">'+clk()+'</div></header>'+
+  root.innerHTML='<style>'+TV_CSS+'</style><div class="tv" id="tv"><header class="tv-top"><img src="/assets/logo-rq-branco.png?v=20261222" alt="RQ"><h1>Andamento da equipe<small>Competência '+NX.fcomp(D.comp)+' · prazos em '+NX.monthLabel(NX.ym())+'</small></h1><div class="tv-clock" id="tvclk">'+clk()+'</div></header>'+
     '<div class="tv-pg" id="tvpg">'+tvPagina(D,TV.pg)+'</div>'+
     '<footer class="tv-foot"><div class="tv-dots">'+[0,1,2].map(function(i){return '<i data-tvp="'+i+'" class="'+(i===TV.pg?'on':'')+'" title="Página '+(i+1)+'"></i>';}).join('')+'</div><span>'+NOMES[TV.pg]+' · troca a cada 20 s · atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span><span style="flex:1"></span>'+
     '<button class="tv-btn" id="tvanon">'+(TV.anon?'Mostrar nomes dos clientes':'Ocultar nomes dos clientes')+'</button><button class="tv-btn" id="tvfs">Tela cheia</button><button class="tv-btn" id="tvsai">Sair</button></footer></div>';

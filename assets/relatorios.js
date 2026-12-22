@@ -5,7 +5,7 @@
   R.esc = esc;
   /* o = {titulo, sub, orient:'retrato'|'paisagem', cols:[{t, r:bool, w}], rows:[[...]], resumo:[[rotulo, valor]], filtros, por, total:[...]} */
   R.pdf = function (o) {
-    var land = o.orient === 'paisagem', logo = location.origin + '/assets/logo-rq.png';
+    var land = o.orient === 'paisagem', logo = location.origin + '/assets/logo-rq.png?v=20261222';
     var h = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + esc(o.titulo) + '</title><style>' +
       '@page{size:A4 ' + (land ? 'landscape' : 'portrait') + ';margin:12mm 11mm 15mm;@bottom-center{content:"Página " counter(page) " de " counter(pages);font:8pt Calibri,Arial,sans-serif;color:#555}}' +
       '*{box-sizing:border-box}body{font:' + (land ? '9pt' : '9.5pt') + '/1.4 Calibri,Arial,sans-serif;color:#000;margin:0}' +
