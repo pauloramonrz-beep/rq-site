@@ -226,7 +226,7 @@ function notas(){
     var sn=Tr.regime==='SN'?NX.calcSimples(Tr):null,aISS=num(fd.get('aliq'))||Tr.iss||0;
     var n={id:NX.uid(),cliente:S.cid,num:String(seq).padStart(6,'0'),emissao:NX.today(),dhEmi:dh,comp:fd.get('comp'),status:'autorizada',serie:sr,nDPS:nD,
       idDPS:'DPS'+cM+(dP.length===11?'1':'2')+dP.padStart(14,'0')+sr.padStart(5,'0')+String(nD).padStart(15,'0'),chave:base+dv11(base),cMun:cM,munNome:Tr.mun||c.cidade||'Manaus/AM',
-      regime:Tr.regime||'SN',uniprof:!!Tr.uniprof,pSN:sn?sn.aliq:0,aliqISS:aISS,cTrib:cTribNac(sv[0]==='outro'?Tr.lc116:sv[0]),cTribMun:Tr.codmun||'',
+      regime:Tr.regime||'SN',uniprof:!!Tr.uniprof,pSN:sn?sn.aliq:0,aliqISS:aISS,cTrib:cTribNac(sv[0]==='outro'?Tr.lc116:sv[0]),cTribMun:/^\d{3}$/.test(String(Tr.codmun||'').replace(/\D/g,''))?String(Tr.codmun).replace(/\D/g,''):'',
       tom:{doc:d,nome:fd.get('nome'),email:fd.get('email'),mun:fd.get('mun')},serv:(sv[0]==='outro'?'':sv[0]+' – ')+sv[1],desc:fd.get('desc'),valor:v,ret:ret,aliq:al,iss:ret?v*al/100:0,
       prest:{nome:c.nome,doc:c.doc,im:(c.insc||{}).im,email:c.email,tel:c.tel}};
     cfg.proximo=nD+1;
@@ -305,7 +305,7 @@ function acaoTentativa(ac,n){if(!n)return;
 function emitirReal(fd,d,v,sv,ret,al,amb){var c=me(),Tr=c.trib||{},cfg=c.nfCfg||(c.nfCfg={serie:'1',proximo:(db.notas||[]).filter(function(n){return n.cliente===S.cid;}).length+1,desc:'',copia:'',enviarTomador:true}),sn=Tr.regime==='SN'?NX.calcSimples(Tr):null;
   var btn=document.querySelector('#nf button[type=submit]');
   var dps={serie:String(cfg.serie||'1'),nDPS:+cfg.proximo||1,dCompet:fd.get('comp'),tomador:{doc:d,nome:fd.get('nome'),email:fd.get('email'),end:{cep:fd.get('cep'),cMun:fd.get('tibge'),xLgr:fd.get('lgr'),nro:fd.get('nro'),xBairro:fd.get('bairro')}},
-    cTribNac:cTribNac(sv[0]),cTribMun:Tr.codmun||'',xDescServ:fd.get('desc'),vServ:v,ret:ret,pAliq:ret?al:(num(fd.get('aliq'))||Tr.iss||0),pTotTribSN:sn?+sn.aliq.toFixed(2):0};
+    cTribNac:cTribNac(sv[0]),cTribMun:/^\d{3}$/.test(String(Tr.codmun||'').replace(/\D/g,''))?String(Tr.codmun).replace(/\D/g,''):'',xDescServ:fd.get('desc'),vServ:v,ret:ret,pAliq:ret?al:(num(fd.get('aliq'))||Tr.iss||0),pTotTribSN:sn?+sn.aliq.toFixed(2):0};
   var ibx=NX.ibsDps(c.nfIbs,sv[0],fd.get('comp'));if(ibx&&ibx.erro){NXN.janela('Falta configurar o IBS/CBS',NXN.explicar({tipo:'rejeitada',msg:ibx.erro,erros:[]}).replace(' Nenhuma nota foi gerada — a tentativa ficou registrada para você corrigir ou tentar de novo.',''),[],'var(--warn)');return;}
   if(ibx){dps.cNBS=ibx.cNBS;dps.ibscbs=ibx.ibscbs;}
   if(NFC.subst){var cm=+((document.getElementById('nfsm')||{}).value||99),xd=((document.getElementById('nfsd')||{}).value||'').trim();if(cm===99&&xd.length<15){NX.toast('Descreva o motivo da substituição (mínimo de 15 caracteres).');return;}dps.subst={chave:NFC.subst.chave,cMotivo:cm,xMotivo:xd||NXN.MOTIVOS_SUBST[cm]};}
