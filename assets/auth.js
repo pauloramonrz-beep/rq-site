@@ -1,7 +1,7 @@
 /* RQ · login real (Supabase Auth) */
 (function(){
   /* Supabase PRÓPRIO DA RQ (nunca o da NEXIO). Preencher ao criar o projeto da RQ. Vazio = sistema em implantação (só modo demonstração). */
-  var URL='https://meeiwyjdfkuilqzosvom.supabase.co',KEY='sb_publishable_9b-PZoepur9EAtTkVpqkkw__Ps_JbVC';
+  var URL='https://ciylpjtxhvdmvapeatcd.supabase.co',KEY='sb_publishable_D43CEVQ6XVIQIs3sYfY6Mw_MoQOMNGp';
   var h=location.hash||'';
   window.NXA={tipoLink:/type=(invite|recovery|signup|magiclink)/.exec(h)?/type=(invite|recovery|signup|magiclink)/.exec(h)[1]:null,erroLink:/error_description=([^&]+)/.exec(h)?decodeURIComponent(/error_description=([^&]+)/.exec(h)[1].replace(/\+/g,' ')):null};
   try{NXA.sb=URL?window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storage:window.localStorage}}):null;}catch(x){NXA.sb=null;}
