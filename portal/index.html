@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#153157">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612222245">
+<link rel="stylesheet" href="/assets/portal.css?v=202612222310">
 <link rel="icon" href="/favicon.ico?v=20261222" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png?v=20261222">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261222">
@@ -23,15 +23,15 @@
 <style>#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:10mm}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.NX_REAL=true;</script>
-<script src="/assets/store.js?v=202612222245"></script>
-<script src="/assets/auth.js?v=202612222245"></script>
-<script src="/assets/sync.js?v=202612222245"></script>
-<script src="/assets/blog.js?v=202612222245"></script>
-<script src="/assets/rq-consult.js?v=202612222245"></script>
-<script src="/assets/explorer.js?v=202612222245"></script>
-<script src="/assets/analise.js?v=202612222245"></script>
-<script src="/assets/relatorios.js?v=202612222245"></script>
-<script src="/assets/nfse.js?v=202612222245"></script>
+<script src="/assets/store.js?v=202612222310"></script>
+<script src="/assets/auth.js?v=202612222310"></script>
+<script src="/assets/sync.js?v=202612222310"></script>
+<script src="/assets/blog.js?v=202612222310"></script>
+<script src="/assets/rq-consult.js?v=202612222310"></script>
+<script src="/assets/explorer.js?v=202612222310"></script>
+<script src="/assets/analise.js?v=202612222310"></script>
+<script src="/assets/relatorios.js?v=202612222310"></script>
+<script src="/assets/nfse.js?v=202612222310"></script>
 <script>
 (function(){
 NX.realMode=true;NX.useKey('rqs_cli_vazio');var db=NX.load(), e=NX.esc, S={cid:null,month:NX.ym(),filtro:'todos'};
@@ -511,7 +511,7 @@ function conteudosPg(slug){if(!document.getElementById('nxbcss'))document.head.i
 /* ---------- Contrato e faturas ---------- */
 function contratoPg(){var brl=function(n){return (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});},fd=function(d){return d?NX.fdate(String(d).slice(0,10)):'—';};
   shell('contrato',head('Contrato e faturas','Vigência do seu contrato com a RQ e os honorários com vencimentos.')+'<div id="ctp"><p class="help">Carregando…</p></div>');
-  Promise.all([NXA.sb.from('contratos').select('id,status,plano,valor,dia_venc,inicio,fim,reajuste,token,assinado_em,assinado_nome,fidelidade_meses').eq('empresa_id',S.cid).order('criado_em',{ascending:false}),
+  Promise.all([NXA.sb.from('contratos').select('id,status,plano,valor,dia_venc,inicio,fim,reajuste,token,assinado_em,assinado_nome,fidelidade_meses,assinatura_via').eq('empresa_id',S.cid).order('criado_em',{ascending:false}),
     NXA.sb.from('faturas').select('*').eq('empresa_id',S.cid).neq('status','cancelada').order('vencimento',{ascending:false})]).then(function(rs){
     var el=document.getElementById('ctp');if(!el)return;if(rs[0].error||rs[1].error){el.innerHTML='<p class="empty">Não foi possível carregar agora. Tente de novo em instantes.</p>';return;}
     var cts=rs[0].data,k=cts.filter(function(x){return x.status==='assinado';})[0]||cts.filter(function(x){return x.status==='enviado';})[0]||cts[0],ft=rs[1].data,hoje=NX.today();
@@ -520,7 +520,7 @@ function contratoPg(){var brl=function(n){return (Number(n)||0).toLocaleString('
     var card=k?'<section class="card" style="margin-bottom:18px"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">Contrato de prestação de serviços</h2><p class="help">'+e(k.plano||'')+' · honorários de '+brl(k.valor)+' por mês, vencimento todo dia '+k.dia_venc+'</p></div>'+
       ({assinado:'<span class="tag ok">Assinado</span>',enviado:'<span class="tag warn">Aguardando sua assinatura</span>',encerrado:'<span class="tag">Encerrado</span>'})[k.status]+'</div>'+
       '<div class="kpis" style="margin-top:14px"><div class="kpi"><span>Início</span><strong style="font-size:20px">'+fd(k.inicio)+'</strong></div><div class="kpi"><span>Vigente até</span><strong style="font-size:20px">'+(k.fim?fd(k.fim):'Prazo indeterminado')+'</strong></div><div class="kpi"><span>Renovação</span><strong style="font-size:20px">'+(dias===null?'Sem data':dias>=0?'em '+dias+' dia(s)':'automática')+'</strong></div><div class="kpi"><span>Reajuste</span><strong style="font-size:16px">'+e(k.reajuste||'—')+'</strong></div></div>'+
-      (k.fidelidade_meses?'<p class="help" style="margin-top:10px">Fidelidade de '+k.fidelidade_meses+' meses a partir de '+fd(k.inicio)+'.</p>':'')+'<div class="row" style="margin-top:12px">'+(k.status==='enviado'?'<button class="btn b-blue" id="lerc">Ler e assinar o contrato</button>':'<a class="btn b-line" href="/contrato/?t='+k.token+'" target="_blank" rel="noopener">Ver contrato e certificado</a>')+(k.assinado_em?'<span class="help">Assinado por '+e(k.assinado_nome||'')+' em '+new Date(k.assinado_em).toLocaleString('pt-BR')+'</span>':'')+'</div></section>'
+      (k.fidelidade_meses?'<p class="help" style="margin-top:10px">Fidelidade de '+k.fidelidade_meses+' meses a partir de '+fd(k.inicio)+'.</p>':'')+'<div class="row" style="margin-top:12px">'+(k.status==='enviado'&&k.assinatura_via==='clicksign'?'<p class="help" style="margin:0">Enviamos o contrato pelo <b>Clicksign</b>. Abra o e-mail do Clicksign para ler e assinar.</p>':k.status==='enviado'?'<button class="btn b-blue" id="lerc">Ler e assinar o contrato</button>':'<a class="btn b-line" href="/contrato/?t='+k.token+'" target="_blank" rel="noopener">Ver contrato e certificado</a>')+(k.assinado_em?'<span class="help">Assinado por '+e(k.assinado_nome||'')+' em '+new Date(k.assinado_em).toLocaleString('pt-BR')+'</span>':'')+'</div></section>'
       :'<section class="card" style="margin-bottom:18px"><p class="empty">Seu contrato ainda não foi disponibilizado aqui. Fale com a gente em Mensagens.</p></section>';
     el.innerHTML=card+'<div class="kpis" style="margin-bottom:18px"><div class="kpi main"><span>Próximo vencimento</span><strong>'+(prox?fd(prox.vencimento):'—')+'</strong></div><div class="kpi"><span>Em aberto</span><strong>'+brl(abertas.reduce(function(s,f){return s+Number(f.valor);},0))+'</strong></div><div class="kpi"><span>Vencidas</span><strong style="color:var(--bad)">'+abertas.filter(function(f){return f.vencimento<hoje;}).length+'</strong></div></div>'+
       '<section class="card"><h2>Faturas</h2><p class="help" style="margin-bottom:12px"><b>Programa Cliente Pontual RQ:</b> pagando a mensalidade até o vencimento, você ganha 10% de desconto na mensalidade do mês seguinte. Pagamento por boleto ou PIX.</p>'+(ft.length?'<div class="tbl"><table><thead><tr><th>Competência</th><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th>Pagamento</th></tr></thead><tbody>'+ft.map(function(f){var atr=f.status==='aberta'&&f.vencimento<hoje;
