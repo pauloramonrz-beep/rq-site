@@ -261,7 +261,7 @@ NX.multiUserForm=function(){var row=function(i){return '<div class="mu-row" styl
   /* Simples Nacional/MEI: obrigatório a partir de 01/01/2027 (Res. CGSN 191/2026). modo: auto | sim | nao */
   NX.ibsAtivo=function(cfg,dCompet){var m=(cfg&&cfg.modo)||'auto';if(m==='sim')return true;if(m==='nao')return false;return String(dCompet||NX.today())>='2027-01-01';};
   /* devolve {cNBS, ibscbs} para a DPS, null se não vai o grupo, ou {erro} se falta configurar */
-  NX.ibsDps=function(cfg,serv,dCompet){if(!NX.ibsAtivo(cfg,dCompet))return null;var x=((cfg&&cfg.serv)||{})[serv]||{},sg=NX.IBS_SUG[serv]||{},nbs=String(x.nbs||'').replace(/\D/g,''),ind=x.ind||(sg.ind&&sg.ind.length===1?sg.ind[0]:''),cct=String(x.cct||sg.cct||'').replace(/\D/g,''),cst=cct.slice(0,3);
+  NX.ibsDps=function(cfg,serv,dCompet){if(!NX.ibsAtivo(cfg,dCompet)){var nb0=String((((cfg&&cfg.serv)||{})[serv]||{}).nbs||'').replace(/\D/g,'');return nb0.length===9?{cNBS:nb0}:null;}var x=((cfg&&cfg.serv)||{})[serv]||{},sg=NX.IBS_SUG[serv]||{},nbs=String(x.nbs||'').replace(/\D/g,''),ind=x.ind||(sg.ind&&sg.ind.length===1?sg.ind[0]:''),cct=String(x.cct||sg.cct||'').replace(/\D/g,''),cst=cct.slice(0,3);
     if(nbs.length!==9||ind.length!==6||cct.length!==6)return {erro:'Os códigos de IBS/CBS do serviço '+serv+' ainda não foram configurados pela RQ (NBS, indicador da operação e classificação tributária). Fale com a equipe para liberar a emissão.'};
     return {cNBS:nbs,ibscbs:{cIndOp:ind,CST:cst,cClassTrib:cct}};};
   NX.servNome=function(cod){var x=NX.LC116.filter(function(s){return s[0]===cod;})[0];return x?x[1]:cod;};
