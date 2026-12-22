@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>if(/(access_token|error_description)=/.test(location.hash))location.replace("/portal/"+location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RQ Contabilidade Empresarial | Contabilidade consultiva em Manaus</title>
+<meta name="description" content="Contabilidade consultiva em Manaus desde 2012 para empresas do Simples Nacional, Lucro Presumido e Lucro Real. Contador responsável, números do mês comentados, planejamento tributário, BPO financeiro e certificado digital.">
+<meta name="theme-color" content="#153157">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#153157;--blue2:#1D4170;--blue3:#0E2442;--white:#FFFFFF;--ink:#1B2A40;--soft:#D3DEEE;--line:rgba(255,255,255,.22);--lineL:#DFE7F1;--muted:#5B687C;--orange:#FC8036;--orange2:#E06A22}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--blue2);color:#fff;font:400 16px/1.6 'DM Sans',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--blue);color:#fff;padding:10px 16px;border-radius:8px;z-index:100}.skip:focus{left:12px}
+h1,h2,h3{font-family:'Montserrat','DM Sans',sans-serif;margin:0;letter-spacing:-.02em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.light .eyebrow{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .15s,background .15s;border:0;cursor:pointer;font-size:16px}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--orange);color:var(--blue3)}
+.btn-primary:hover{background:#FF9A5C}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.6);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.light .btn-primary,.plan .btn-primary{background:var(--blue);color:#fff}
+.light .btn-primary:hover,.plan .btn-primary:hover{background:var(--blue2)}
+.plan.top .btn-primary{background:var(--orange);color:var(--blue3)}
+section{padding:110px 0}
+.light{background:#fff;color:var(--ink)}
+.sec-head{display:flex;flex-direction:column;gap:14px;max-width:760px;margin-bottom:56px}
+.sec-head h2{font-size:clamp(32px,4vw,48px);line-height:1.08}
+.sec-head p{margin:0;color:var(--soft);font-size:18px}
+.light .sec-head p{color:var(--muted)}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--orange);color:var(--ink)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px;flex-wrap:wrap}
+.nav nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:14.5px;font-weight:500}
+.nav nav a{text-decoration:none;color:var(--ink)}
+.nav nav a:hover{color:var(--blue);text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:6px}
+.nav nav .team-link{color:var(--blue);font-weight:600}
+.nav nav .client-link{border:1.5px solid var(--blue);color:var(--blue);border-radius:10px;padding:8px 16px;font-weight:600}
+.nav nav .btn{background:var(--orange);color:var(--blue3);min-height:42px;padding:0 20px}
+.nav nav .btn:hover{text-decoration:none}
+.hero{position:relative;overflow:hidden;padding:120px 0 100px;background:var(--blue)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 70% at 70% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 70% at 70% 40%,#000 20%,transparent 75%)}
+.hero .wrap{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:56px;align-items:center}
+.hero-copy{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:26px}
+.hero h1{font-size:clamp(40px,6vw,70px);line-height:1.04;font-weight:700}
+.hero h1 span{color:var(--orange);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px}
+.hero-copy p{margin:0;font-size:19px;color:var(--soft);max-width:600px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.chip{font-size:13px;color:#fff;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:999px;padding:6px 14px;text-decoration:none}
+.panel{flex:1 1 400px;min-width:0;background:#fff;color:var(--ink);border-radius:22px;padding:30px;box-shadow:0 30px 70px -25px rgba(5,15,40,.6);border-top:5px solid var(--orange)}
+.panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.panel-top span{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.dot{display:flex;gap:6px}.dot i{width:9px;height:9px;border-radius:50%;background:var(--lineL)}.dot i:first-child{background:var(--orange)}
+.price-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-top:1px solid var(--lineL)}
+.price-row div{display:flex;flex-direction:column;font-weight:600}
+.price-row small{color:var(--muted);font-size:13px;font-weight:400}
+.price-row strong{white-space:nowrap;font:700 26px 'Montserrat',sans-serif;color:var(--blue)}
+.price-row strong.cons{font-size:18px}
+.price-row strong em{font:400 14px 'DM Sans',sans-serif;color:var(--muted);font-style:normal}
+.panel-foot{margin-top:8px;font-size:13px;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.feat{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;padding:30px;display:flex;flex-direction:column;gap:14px}
+.ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#fff}
+.feat h3{font-size:20px}
+.feat p{margin:0;color:var(--soft);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.step{padding:30px;border:1px solid var(--lineL);border-radius:18px;background:#F3F6FB}
+.step b{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--orange);color:var(--blue3);font:700 15px 'Montserrat',sans-serif;margin-bottom:18px}
+.step h3{font-size:21px;margin-bottom:8px;color:var(--blue2)}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.step .when{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--orange2);margin-bottom:8px}
+.consult-get{margin-top:28px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:30px;border-radius:20px;background:var(--blue);color:#fff}
+.consult-get h3{font-size:24px;flex:1 1 260px}
+.consult-get ul{flex:2 1 460px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;font-size:15px}
+.consult-get li::before{content:"→ ";color:var(--orange)}
+.controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-bottom:28px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:14px}
+.seg button{border:0;background:transparent;color:#fff;font:600 14px 'DM Sans',sans-serif;padding:0 18px;min-height:44px;border-radius:10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--blue)}
+.obr{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.obr-card{background:#fff;color:var(--ink);border-radius:18px;padding:26px}
+.obr-card h3{font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue2);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.obr-card h3::before{content:"";width:18px;height:3px;background:var(--orange);border-radius:2px}
+.obr-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.obr-card li{display:flex;flex-direction:column;font-size:15px;padding-bottom:10px;border-bottom:1px solid var(--lineL)}
+.obr-card li:last-child{border-bottom:0;padding-bottom:0}
+.obr-card li b{font-weight:600}
+.obr-card li small{color:var(--muted);font-size:13px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.plan{background:#fff;color:var(--ink);border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:20px;position:relative}
+.plan.top{background:var(--blue3);color:#fff;box-shadow:inset 0 0 0 2px var(--orange)}
+.plan .tag{position:absolute;top:18px;right:18px;background:var(--orange);color:var(--blue3);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.plan h3{font-size:18px;letter-spacing:.02em;color:var(--blue2)}
+.plan.top h3{color:#fff}
+.plan .range{font-size:14px;color:var(--muted)}
+.plan.top .range,.plan.top .note{color:var(--soft)}
+.plan .price{font:700 40px/1 'Montserrat',sans-serif;color:var(--blue)}
+.plan.top .price{color:#fff}
+.plan .price.cons{font-size:28px}
+.plan .price em{font:400 15px 'DM Sans',sans-serif;color:var(--muted);font-style:normal}
+.plan.top .price em{color:var(--soft)}
+.plan .note{font-size:13px;color:var(--muted);margin-top:8px}
+.plan ul{list-style:none;margin:0;padding:20px 0 0;border-top:1px solid var(--lineL);display:flex;flex-direction:column;gap:11px;flex-grow:1}
+.plan.top ul{border-top-color:rgba(255,255,255,.18)}
+.plan li{display:flex;gap:10px;font-size:15px}
+.plan li svg{flex-shrink:0;margin-top:4px}
+.plan .btn{width:100%}
+.foot-note{margin:22px 0 0;color:var(--soft);font-size:14px}
+.foot-note a{color:#fff}
+.split{display:flex;flex-wrap:wrap;gap:56px}
+.split>div:first-child{flex:1 1 320px}
+.list{flex:2 1 520px;min-width:0;border:1px solid var(--lineL);border-radius:20px;overflow:hidden}
+.row{display:flex;justify-content:space-between;gap:16px;padding:20px 26px;border-bottom:1px solid var(--lineL);font-size:16px}
+.row:last-child{border-bottom:0}
+.row:nth-child(odd){background:#F3F6FB}
+.row strong{font-family:'Montserrat',sans-serif;color:var(--blue);white-space:nowrap}
+.faq{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+details{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+details[open]{background:#fff;color:var(--ink)}
+summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--orange)}
+details[open] summary::after{content:"–";color:var(--orange2)}
+details p{margin:12px 0 0;color:var(--muted)}
+.cta{padding:0 0 110px}
+.cta-box{border-radius:26px;padding:64px 48px;background:var(--orange);color:var(--blue3);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+.cta-box::after{content:"";position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;border:60px solid rgba(255,255,255,.18)}
+.cta-box h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;flex:1 1 460px;position:relative;z-index:1}
+.cta-box .btn{background:var(--blue3);color:#fff;position:relative;z-index:1;min-height:54px;padding:0 32px}
+footer{background:var(--blue3);padding:56px 0 30px;border-top:4px solid var(--orange)}
+.fcols{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;margin-bottom:40px}
+.fcols>div{display:flex;flex-direction:column;gap:9px;font-size:15px;flex:1 1 220px}
+.fcols h4{margin:0 0 4px;font:600 12px 'DM Sans',sans-serif;letter-spacing:.18em;color:var(--soft)}
+.fcols a{text-decoration:none;color:#fff}
+.fcols a:hover{text-decoration:underline}
+.fcols span{color:var(--soft)}
+.legal{border-top:1px solid var(--line);padding-top:22px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--soft)}
+.legal div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.legal b{color:#fff;font-weight:600}
+@media(max-width:860px){.nav{padding-top:10px;gap:8px;min-height:0}.nav nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.nav nav::-webkit-scrollbar{display:none}.nav nav a{white-space:nowrap;flex:none}}
+@media(max-width:640px){section{padding:80px 0}.hero{padding:80px 0 70px}.cta-box{padding:44px 28px}.nav nav{gap:14px}.row{padding:16px 18px}}
+.svc .step{display:flex;flex-direction:column;gap:14px;background:#fff}.svc .step h3{font-size:24px;margin:0}.svc .step .btn{margin-top:auto;align-self:flex-start;width:auto}.list.mini{flex:none;border-radius:14px}.list.mini .row{padding:14px 18px;font-size:15px}.svc .note{font-size:13px;color:var(--muted);margin:0}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,300px));gap:24px}.member{margin:0;border:1px solid var(--lineL);border-radius:18px;overflow:hidden;background:#F3F6FB;cursor:pointer;outline:none}.member img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}.member .ph{position:relative;overflow:hidden}.member .mono{aspect-ratio:1/1;display:grid;place-items:center;background:linear-gradient(150deg,var(--blue),var(--blue3));color:#fff;font:700 64px 'Montserrat',sans-serif;letter-spacing:.04em}.member .mono span{border-bottom:6px solid var(--orange);padding-bottom:6px}.traj{position:absolute;inset:0;background:rgba(14,36,66,.93);color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:8px;opacity:0;transition:opacity .25s;font-size:14px;line-height:1.5}.traj b{font:600 12px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}.traj p{margin:0;color:#fff}.member:hover .traj,.member:focus .traj,.member:focus-within .traj{opacity:1}.member:focus-visible{box-shadow:0 0 0 3px var(--orange)}.team-hint{margin:14px 0 0;color:var(--muted);font-size:14px}.member figcaption{padding:18px 22px}.member h3{font-size:21px;color:var(--blue2);margin:0 0 4px}.member figcaption span{color:var(--muted);font-size:15px;display:block}.member figcaption small{color:var(--orange2);font-weight:600;font-size:13px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://rqcontabilidade.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RQ Contabilidade Empresarial">
+<meta property="og:title" content="RQ Contabilidade Empresarial | Contabilidade consultiva em Manaus">
+<meta property="og:description" content="Números em ordem. Decisões com segurança. Simples Nacional, Lucro Presumido e Lucro Real.">
+<meta property="og:url" content="https://rqcontabilidade.com.br/">
+<meta property="og:image" content="https://rqcontabilidade.com.br/assets/icone-rq-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AccountingService","name":"RQ Contabilidade Empresarial","legalName":"RQ CONTABILIDADE EMPRESARIAL LTDA","url":"https://rqcontabilidade.com.br/","logo":"https://rqcontabilidade.com.br/assets/icone-rq-512.png","email":"contato@rqcontabilidade.com.br","telephone":"+55-92-98179-8779","foundingDate":"2012","taxID":"18.999.929/0001-31","address":{"@type":"PostalAddress","streetAddress":"Rua Padre Severo, 450, Altos – São Jorge","addressLocality":"Manaus","addressRegion":"AM","postalCode":"69033-680","addressCountry":"BR"},"openingHours":"Mo-Fr 07:00-17:00"}</script>
+</head>
+<body>
+<a class="skip" href="#inicio">Pular para o conteúdo</a>
+
+<header>
+<div class="wrap nav">
+<a href="#inicio" class="logo"><img src="/assets/logo-rq-t.png" alt="RQ Contabilidade Empresarial" style="height:46px;display:block"></a>
+<nav aria-label="Principal">
+<a href="#diferenciais">Diferenciais</a>
+<a href="#consultoria">Consultoria</a>
+<a href="#obrigacoes">Obrigações</a>
+<a href="#planos">Planos</a>
+<a href="#certificado">Certificado</a>
+<a href="#historia">Quem somos</a>
+<a href="/blog/">Blog</a>
+<a href="/admin/" class="team-link">Área da equipe</a>
+<a href="/portal/" class="client-link">Área do cliente</a>
+<a href="https://wa.me/5592981798779" class="btn">Fale conosco</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+<div class="wrap">
+<div class="hero-copy">
+<span class="eyebrow">Contabilidade consultiva · Manaus, desde 2012</span>
+<h1>Números em ordem. Decisões com <span>segurança.</span></h1>
+<p>Muito além das guias: a RQ acompanha a sua empresa de perto, explica os números todo mês, reduz impostos dentro da lei e participa das decisões. Para empresas do Simples Nacional, Lucro Presumido e Lucro Real.</p>
+<div class="hero-ctas">
+<a href="https://wa.me/5592981798779?text=Ol%C3%A1%2C%20RQ!%20Quero%20agendar%20um%20diagn%C3%B3stico%20da%20minha%20empresa." class="btn btn-primary">Agendar um diagnóstico</a>
+<a href="#planos" class="btn btn-ghost">Ver planos</a>
+</div>
+<div class="chips"><span class="chip">Simples, Presumido e Real</span><span class="chip">Contador responsável</span><span class="chip">Portal do cliente</span><a class="chip" href="#planos">BPO financeiro</a><a class="chip" href="#certificado">Certificado digital</a></div>
+</div>
+<div class="panel" aria-label="Serviços e valores iniciais">
+<div class="panel-top"><span>Serviços da RQ</span><div class="dot" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="price-row"><div><span>Contabilidade consultiva</span><small>Simples, Presumido e Real</small></div><strong class="cons">Sob proposta</strong></div>
+<div class="price-row"><div><span>BPO financeiro</span><small>A partir de · Prata, Ouro e Diamante</small></div><strong>R$ 990<em>/mês</em></strong></div>
+<div class="price-row"><div><span>Certificado digital</span><small>e-CNPJ A1 · e-CPF A1 R$ 142,50</small></div><strong>R$ 199</strong></div>
+<div class="panel-foot">Honorário mensal fixo, definido depois de um diagnóstico gratuito da empresa.</div>
+</div>
+</div>
+</section>
+
+<section id="diferenciais">
+<div class="wrap">
+<div class="sec-head"><span class="eyebrow">Diferenciais</span><h2>Uma contabilidade que conversa com você e com o seu negócio.</h2><p>Você não precisa entender de contabilidade. Precisa de alguém que entenda da sua empresa.</p></div>
+<div class="grid4">
+<div class="feat"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#153157" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><h3>Contador responsável</h3><p>Cada cliente tem um contador que conhece o histórico da empresa pelo nome e responde por ela.</p></div>
+<div class="feat"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#153157" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></div><h3>Consultoria de verdade</h3><p>Reuniões de acompanhamento com ata e plano de ação, e orientação antes das decisões, não só depois que o problema aparece.</p></div>
+<div class="feat"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#153157" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>Números com comentário</h3><p>Faturamento, resultado e impostos do mês comparados ao anterior, com o comentário do seu contador no portal.</p></div>
+<div class="feat"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#153157" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3-4.5 3-4.5-1.3-4.5-3"/></svg></div><h3>Menos impostos, dentro da lei</h3><p>Estudo do melhor regime, pró-labore × lucros e incentivos da Zona Franca de Manaus quando a atividade permite.</p></div>
+<div class="feat"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#153157" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h4M8 16h7"/></svg></div><h3>Portal do cliente próprio</h3><p>Guias com vencimento, documentos, notas fiscais, contrato, calendário de obrigações e mensagens com a equipe, em um só lugar.</p></div>
+<div class="feat"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#153157" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><h3>Especialistas em saúde</h3><p>Experiência com médicos, dentistas, fisioterapeutas, clínicas e laboratórios: equiparação hospitalar, PJ e carnê-leão.</p></div>
+</div>
+</div>
+</section>
+
+<section id="consultoria" class="light">
+<div class="wrap">
+<div class="sec-head"><span class="eyebrow">Consultoria</span><h2>Um ciclo de acompanhamento, não só uma entrega mensal.</h2><p>Entregar as guias é o mínimo. Na RQ, o contador olha os números com você e orienta antes das decisões.</p></div>
+<div class="steps">
+<div class="step"><span class="when">Todo mês</span><h3>Números com comentário</h3><p>Faturamento pelas notas, resultado pelo financeiro e impostos pelas guias, comparados ao mês anterior e ao mesmo mês do ano passado.</p></div>
+<div class="step"><span class="when">Todo mês</span><h3>Alertas do regime</h3><p>Faixa do Simples, sublimite, Fator R e guias acompanhados de perto, para nada ser surpresa.</p></div>
+<div class="step"><span class="when">Periodicamente</span><h3>Reunião de acompanhamento</h3><p>Uma conversa sobre a empresa, com ata e plano de ação que ficam registrados no portal.</p></div>
+<div class="step"><span class="when">Todo ano</span><h3>Planejamento tributário</h3><p>Estudo do regime ideal e de pró-labore × distribuição de lucros, com simulação antes de qualquer mudança.</p></div>
+</div>
+<div class="consult-get">
+<h3>O que o cliente RQ recebe no portal</h3>
+<ul><li>Seu contador responsável e agendamento de reunião</li><li>"Minha empresa em números" com comentário</li><li>Monitor do Simples: faixa, sublimite e Fator R</li><li>Atas com plano de ação e prazos</li><li>Estudos de regime e de pró-labore × lucros</li><li>Recomendações e pontos de atenção</li></ul>
+</div>
+</div>
+</section>
+
+<section class="light" style="padding-top:0">
+<div class="wrap">
+<div class="sec-head"><span class="eyebrow">Como funciona</span><h2>Comece em três passos.</h2></div>
+<div class="steps">
+<div class="step"><b>01</b><h3>Diagnóstico gratuito</h3><p>Conversamos sobre a empresa, analisamos regime, folha e pendências e mostramos onde dá para melhorar.</p></div>
+<div class="step"><b>02</b><h3>Proposta e contrato digital</h3><p>Honorário fixo e escopo claro. Contrato com assinatura eletrônica. Se você já tem contador, a RQ cuida da transição.</p></div>
+<div class="step"><b>03</b><h3>Acompanhamento consultivo</h3><p>Obrigações em dia, números do mês explicados e reuniões periódicas para decidir com base em dados.</p></div>
+</div>
+</div>
+</section>
+
+<section id="obrigacoes">
+<div class="wrap">
+<div class="sec-head"><span class="eyebrow">Obrigações e documentos</span><h2>Tudo o que a sua empresa entrega, no prazo e com conferência.</h2><p>Declarações, apurações e documentos que a RQ cuida em cada regime. Escolha o regime da sua empresa.</p></div>
+<div class="controls"><div class="seg" role="group" aria-label="Regime tributário" id="rtabs"></div></div>
+<div class="obr" id="obr"></div>
+<p class="foot-note">As guias e os documentos ficam no portal do cliente, com vencimento, situação e calendário do mês. A lista exata depende da atividade e é definida no diagnóstico.</p>
+</div>
+</section>
+
+<section id="planos" style="background:var(--blue)">
+<div class="wrap">
+<div class="sec-head"><span class="eyebrow">Planos</span><h2>Escolha o acompanhamento ideal.</h2><p>Contabilidade com honorário mensal fixo, conforme regime, funcionários e volume de notas. BPO financeiro com preço fechado.</p></div>
+<div class="controls"><div class="seg" role="group" aria-label="Tipo de plano" id="tabs"></div></div>
+<div class="plans" id="plans"></div>
+<p class="foot-note" id="footnote"></p>
+</div>
+</section>
+
+<section id="avulsos" class="light">
+<div class="wrap" id="certificado">
+<div class="sec-head"><span class="eyebrow">Certificado digital</span><h2>Também emitimos o seu certificado digital.</h2><p>Para quem é cliente RQ e também para quem ainda não é.</p></div>
+<div class="steps svc">
+<div class="step"><h3>Certificado Digital</h3><p>Emissão com certificadora credenciada à ICP-Brasil e instalação acompanhada pela equipe RQ.</p>
+<div class="list mini"><div class="row"><span>e-CNPJ A1 (validade 1 ano)</span><strong>R$ 199,00</strong></div><div class="row"><span>e-CPF A1 (validade 1 ano)</span><strong>R$ 142,50</strong></div></div>
+<p class="note">Usado para NF-e e NFS-e, e-CAC, eSocial, SEFAZ e assinatura digital de documentos.</p>
+<a href="https://wa.me/5592981798779?text=Ol%C3%A1%2C%20RQ!%20Quero%20emitir%20um%20certificado%20digital." class="btn btn-primary">Emitir meu certificado</a></div>
+<div class="step"><h3>BPO financeiro</h3><p>A rotina financeira da empresa com a mesma equipe que cuida da contabilidade: contas a pagar e a receber, conciliação, boletos, notas e fluxo de caixa.</p>
+<div class="list mini"><div class="row"><span>Prata</span><strong>R$ 990/mês</strong></div><div class="row"><span>Ouro</span><strong>R$ 1.290/mês</strong></div><div class="row"><span>Diamante</span><strong>R$ 1.590/mês</strong></div></div>
+<p class="note">O Diamante é o pacote mais contratado: o financeiro inteiro nas mãos da RQ.</p>
+<a href="#planos" class="btn btn-primary" onclick="window.__rqTab&&window.__rqTab('bpo')">Ver o que inclui</a></div>
+</div>
+</div>
+<div class="wrap split" style="margin-top:80px">
+<div class="sec-head" style="margin:0"><span class="eyebrow">Soluções avulsas</span><h2>Precisa de um serviço pontual?</h2><p>Serviços eventuais, orçados à parte, para clientes e não clientes.</p></div>
+<div class="list">
+<div class="row"><span>Abertura de empresa</span><strong>Sob orçamento</strong></div>
+<div class="row"><span>Alteração de contrato social</span><strong>Sob orçamento</strong></div>
+<div class="row"><span>Transformação de MEI em ME</span><strong>Sob orçamento</strong></div>
+<div class="row"><span>Regularização empresarial e fiscal</span><strong>Sob análise</strong></div>
+<div class="row"><span>Estudo de regime tributário</span><strong>Sob orçamento</strong></div>
+<div class="row"><span>Declaração de Imposto de Renda (sócios)</span><strong>Sob orçamento</strong></div>
+<div class="row"><span>Troca de contador</span><strong>Sem custo de transição</strong></div>
+</div>
+</div>
+</section>
+
+<section id="duvidas">
+<div class="wrap">
+<div class="sec-head" style="margin:0 auto 48px;text-align:center;align-items:center"><span class="eyebrow">Dúvidas</span><h2>Perguntas frequentes</h2></div>
+<div class="faq">
+<details><summary>O que é contabilidade consultiva?</summary><p>É quando o contador vai além das obrigações: analisa os números com você, aponta riscos e oportunidades e ajuda a planejar impostos, pró-labore e distribuição de lucros. Na RQ isso acontece no acompanhamento mensal pelo portal e em reuniões periódicas com ata.</p></details>
+<details><summary>Vocês atendem Lucro Presumido e Lucro Real?</summary><p>Sim. A RQ atende Simples Nacional, Lucro Presumido e Lucro Real, com as apurações e declarações de cada regime (veja a seção Obrigações e documentos).</p></details>
+<details><summary>Vocês atendem MEI?</summary><p>Não. Se a sua empresa está deixando de ser MEI, a RQ ajuda na transformação para ME e no novo enquadramento.</p></details>
+<details><summary>Como faço para trocar de contador?</summary><p>Você nos autoriza e a RQ conversa com o contador atual, recebe os arquivos e assume a partir da competência combinada, sem interromper as obrigações da empresa.</p></details>
+<details><summary>Quanto custa a contabilidade?</summary><p>Depende do regime, do número de funcionários e do volume de notas. Depois do diagnóstico gratuito, enviamos uma proposta com valor fixo mensal. O vencimento é combinado em contrato: dia 25, dia 30, último dia do mês ou 5º dia útil.</p></details>
+<details><summary>Como funciona a assinatura do contrato?</summary><p>O contrato é assinado eletronicamente, sem ir ao escritório nem reconhecer firma. As regras de reajuste, cancelamento e reembolso estão no contrato e nos <a href="/termos/#planos" style="color:inherit;text-decoration:underline">Termos de Uso</a>.</p></details>
+<details><summary>Como recebo minhas guias e documentos?</summary><p>Pelo portal do cliente, com valor e vencimento de cada guia, calendário de obrigações e mensagens com a equipe. Os avisos chegam pelo portal e por e-mail.</p></details>
+<details><summary>Atendem empresas fora de Manaus?</summary><p>Sim. O atendimento é presencial em Manaus e on-line para empresas de qualquer cidade.</p></details>
+</div>
+</div>
+</section>
+
+<section id="historia" class="light">
+<div class="wrap">
+<div class="sec-head"><span class="eyebrow">Quem somos</span><h2>Conheça a RQ Contabilidade Empresarial.</h2><p>Desde 2012 em Manaus, a RQ faz contabilidade consultiva para empresas do Simples Nacional, Lucro Presumido e Lucro Real, com atenção especial a profissionais e clínicas da saúde.</p></div>
+<div class="steps">
+<div class="step"><h3>Missão</h3><p>Cuidar da contabilidade das empresas com rigor técnico e proximidade, transformando números em orientação para que os nossos clientes decidam com segurança.</p></div>
+<div class="step"><h3>Visão</h3><p>Ser a referência em contabilidade consultiva no Amazonas, reconhecida pela confiança dos clientes e pela qualidade do acompanhamento.</p></div>
+<div class="step"><h3>Valores</h3><p>Ética · Proximidade · Responsabilidade técnica · Transparência · Compromisso com o resultado do cliente · Evolução contínua.</p></div>
+</div>
+<div class="sec-head" style="margin:72px 0 32px"><span class="eyebrow">Quem faz a RQ</span><h2>Nosso time.</h2></div>
+<div class="team">
+<figure class="member" tabindex="0"><div class="ph"><img src="/assets/equipe/ricardo.jpg" alt="Ricardo Queiroz, fundador e contador responsável da RQ" loading="lazy" width="640" height="640"><div class="traj"><b>Trajetória</b><p>Fundador da RQ e contador responsável técnico.</p><p>Formado em Contabilidade no Amazonas, com pós-graduação em Controladoria e Finanças.</p><p>20 anos de experiência em banco, em financiamento, gerência comercial e finanças, e 14 anos em contabilidade.</p></div></div><figcaption><h3>Ricardo Queiroz</h3><span>Fundador e contador responsável</span><small>CRC/AM 011100</small></figcaption></figure>
+<figure class="member" tabindex="0"><div class="ph"><img src="/assets/equipe/paulo.jpg" alt="Paulo Zani, contador da RQ" loading="lazy" width="640" height="640"><div class="traj"><b>Trajetória</b><p>Formado em Contabilidade no Amazonas, em 2023, com pós-graduação em Controladoria e Finanças.</p><p>Vasta experiência na área empresarial: compras, licitações, supervisão de vendas, almoxarifado e outras.</p><p>Facilidade com tecnologia e desenvolvimento.</p></div></div><figcaption><h3>Paulo Zani</h3><span>Contador</span></figcaption></figure>
+<figure class="member" tabindex="0"><div class="ph"><div class="mono" role="img" aria-label="Bruna Pinheiro"><span>BP</span></div><div class="traj"><b>Trajetória</b><p>Contadora da equipe RQ.</p></div></div><figcaption><h3>Bruna Pinheiro</h3><span>Contadora</span></figcaption></figure>
+</div>
+<p class="team-hint">Passe o mouse (ou toque) na foto para conhecer a trajetória.</p>
+</div>
+</section>
+
+<section class="cta light" style="padding-top:0">
+<div class="wrap">
+<div class="cta-box">
+<h2>Pronto para ter uma contabilidade que trabalha a favor do seu crescimento?</h2>
+<a href="https://wa.me/5592981798779?text=Ol%C3%A1%2C%20RQ!%20Quero%20agendar%20um%20diagn%C3%B3stico." class="btn">Agendar diagnóstico</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<div class="fcols">
+<div><a href="#inicio"><img src="/assets/logo-rq-branco.png" alt="RQ Contabilidade Empresarial" style="height:50px;width:auto;display:block"></a><span style="margin-top:10px">Contabilidade consultiva em Manaus desde 2012.</span></div>
+<div><h4>CONTATO</h4><a href="https://wa.me/5592981798779">(92) 98179-8779</a><a href="mailto:contato@rqcontabilidade.com.br">contato@rqcontabilidade.com.br</a><span>Rua Padre Severo, 450, Altos – São Jorge<br>Manaus - AM, 69033-680</span><span>Seg. a sex., 7h às 17h</span></div>
+<div><h4>REDES</h4><a href="https://instagram.com/rq_contabilidade">Instagram · @rq_contabilidade</a><a href="/blog/">Blog · conteúdos da RQ</a></div>
+</div>
+<div class="legal">
+<div><span><b>RQ Contabilidade Empresarial Ltda</b> · CNPJ 18.999.929/0001-31 · Registro no CRC/AM 000980/O-5</span><span>Responsável técnico: Ricardo Queiroz, contador, CRC/AM 011100</span></div>
+<div><span>© <span id="ano">2026</span> RQ Contabilidade Empresarial</span><span><a href="/privacidade/">Política de Privacidade</a> · <a href="/termos/">Termos de Uso</a> · <a href="/blog/">Blog</a> · <a href="/admin/">Área da equipe</a> · <a href="mailto:contato@rqcontabilidade.com.br">contato@rqcontabilidade.com.br</a></span></div>
+</div>
+</div>
+</footer>
+
+<script>
+(function(){
+var WA='https://wa.me/5592981798779?text=';
+var CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FC8036" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+function btn(label,on,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',on);b.onclick=fn;return b;}
+
+/* ---------- Planos ---------- */
+var cat='contab';
+var PL={
+ contab:[{name:'Simples Nacional',range:'Comércio, serviços e clínicas no Simples',price:'Sob proposta',note:'Honorário fixo mensal',items:['Fiscal, contábil e departamento pessoal completos','Monitor de faixa, sublimite e Fator R','Números do mês com comentário do contador','Reuniões periódicas com ata e plano de ação','Portal com guias, documentos e notas fiscais']},
+  {name:'Lucro Presumido',range:'Empresas em crescimento e equiparação hospitalar',price:'Sob proposta',note:'Honorário fixo mensal',top:'Mais consultivo',items:['Fiscal, contábil e departamento pessoal completos','Apuração de IRPJ, CSLL, PIS e COFINS','EFD-Contribuições, ECD e ECF','Relatórios gerenciais mensais','Estudo anual de regime e de pró-labore × lucros']},
+  {name:'Lucro Real',range:'Operações maiores e incentivos da Zona Franca',price:'Sob proposta',note:'Honorário fixo mensal',items:['Tudo do Lucro Presumido','IRPJ e CSLL com LALUR e LACS','PIS e COFINS não cumulativos, com créditos','EFD ICMS/IPI e incentivos da ZFM','Planejamento tributário contínuo']}],
+ bpo:[{name:'Prata',range:'Rotina financeira organizada',price:'R$ 990',per:'/mês',note:'Valor fixo mensal',items:['Contas a pagar e a receber','Fluxo de caixa','Conciliação bancária','Relatórios financeiros']},
+  {name:'Ouro',range:'Financeiro e faturamento',price:'R$ 1.290',per:'/mês',note:'Valor fixo mensal',items:['Tudo do Prata','Emissão e gestão de boletos','Emissão e gestão de notas fiscais']},
+  {name:'Diamante',range:'O financeiro inteiro com a RQ',price:'R$ 1.590',per:'/mês',note:'Valor fixo mensal',top:'Mais contratado',items:['Tudo do Ouro','Agendamento de pagamentos','Rotina financeira completa sob gestão da RQ']}]};
+var NOTE={contab:'Honorário mensal fixo por cliente, definido após o diagnóstico. Vencimento combinado em contrato: dia 25, dia 30, último dia do mês ou 5º dia útil. Serviços eventuais são orçados à parte.',
+ bpo:'O BPO financeiro pode ser contratado junto com a contabilidade ou separado. Regras de reajuste, cancelamento e reembolso nos <a href="/termos/#planos">Termos de Uso</a>.'};
+function card(p){var msg=cat==='bpo'?'Olá, RQ! Tenho interesse no BPO financeiro '+p.name+'.':'Olá, RQ! Quero uma proposta de contabilidade ('+p.name+').';
+ return '<article class="plan'+(p.top?' top':'')+'">'+(p.top?'<span class="tag">'+p.top+'</span>':'')+'<div><h3>'+p.name+'</h3><div class="range">'+p.range+'</div></div><div><div class="price'+(p.per?'':' cons')+'">'+p.price+(p.per?'<em>'+p.per+'</em>':'')+'</div><div class="note">'+p.note+'</div></div><ul>'+p.items.map(function(t){return '<li>'+CHECK+'<span>'+t+'</span></li>';}).join('')+'</ul><a href="'+WA+encodeURIComponent(msg)+'" class="btn btn-primary">'+(cat==='bpo'?'Quero este pacote':'Pedir proposta')+'</a></article>';}
+function render(){var tabs=document.getElementById('tabs');tabs.innerHTML='';
+ [['contab','Contabilidade'],['bpo','BPO financeiro']].forEach(function(t){tabs.appendChild(btn(t[1],t[0]===cat,function(){cat=t[0];render();}));});
+ document.getElementById('plans').innerHTML=PL[cat].map(card).join('');document.getElementById('footnote').innerHTML=NOTE[cat];}
+window.__rqTab=function(k){cat=k;render();};
+render();
+
+/* ---------- Obrigações e documentos por regime ---------- */
+var reg='sn';
+var OB={
+ sn:[['Apurações e guias',[['DAS (PGDAS-D)','Apuração mensal do Simples Nacional, com faixa e Fator R'],['ICMS-AM e ISS Manaus','Quando devidos fora do DAS (substituição, DIFAL, retenções)'],['DCTFWeb e EFD-Reinf','Contribuições e retenções do mês']]],
+     ['Declarações',[['DEFIS','Declaração anual do Simples Nacional'],['DeSTDA','Para contribuintes do ICMS no Simples'],['Informes de rendimentos','Sócios, pró-labore e retenções']]],
+     ['Documentos e relatórios',[['Balancete, DRE e balanço','Contabilidade completa, não só fiscal'],['Números do mês comentados','Faturamento, resultado e impostos no portal'],['Monitor do Simples','Sublimite, limite anual e Fator R']]]],
+ lp:[['Apurações e guias',[['IRPJ e CSLL','Apuração trimestral sobre a presunção'],['PIS e COFINS cumulativos','Apuração mensal'],['ICMS-AM e ISS Manaus','Apuração e guias do mês'],['DCTFWeb e EFD-Reinf','Contribuições e retenções']]],
+     ['Declarações (SPED)',[['EFD-Contribuições','Mensal'],['EFD ICMS/IPI','Para contribuintes do ICMS/IPI'],['ECD (SPED Contábil)','Anual'],['ECF','Escrituração contábil fiscal anual']]],
+     ['Documentos e relatórios',[['Balancetes, DRE e balanço','Escrituração contábil regular'],['Relatórios gerenciais mensais','Com comentário do contador'],['Distribuição de lucros','Cálculo e controle com base na contabilidade']]]],
+ lr:[['Apurações e guias',[['IRPJ e CSLL','Estimativa mensal ou apuração trimestral, com LALUR e LACS'],['PIS e COFINS não cumulativos','Apuração mensal com aproveitamento de créditos'],['ICMS-AM e incentivos da ZFM','Apuração, benefícios e guias'],['ISS Manaus, DCTFWeb e EFD-Reinf','Tributos e retenções do mês']]],
+     ['Declarações (SPED)',[['EFD-Contribuições','Mensal, com créditos'],['EFD ICMS/IPI','Mensal'],['ECD (SPED Contábil)','Anual'],['ECF com e-LALUR e e-LACS','Anual']]],
+     ['Documentos e relatórios',[['Demonstrações contábeis mensais','Balancete, DRE e balanço'],['Controle do LALUR','Adições, exclusões e prejuízo fiscal'],['Planejamento tributário contínuo','Simulações antes das decisões']]]],
+ dp:[['Rotina mensal',[['Folha de pagamento e pró-labore','Holerites e encargos'],['eSocial','Eventos de admissão, folha e afastamentos'],['FGTS Digital','Guia mensal do FGTS'],['DCTFWeb','Contribuições previdenciárias']]],
+     ['Movimentações',[['Admissões e rescisões','Documentos, cálculos e prazos'],['Férias e 13º salário','Cálculo, avisos e recibos'],['Afastamentos','Registro e orientação']]],
+     ['Anuais',[['Informes de rendimentos','Empregados e sócios'],['Fechamento anual no eSocial','Conferência dos eventos do ano'],['Atendimento ao empregador','Dúvidas do dia a dia de pessoal']]]]};
+function renderObr(){var t=document.getElementById('rtabs');t.innerHTML='';
+ [['sn','Simples Nacional'],['lp','Lucro Presumido'],['lr','Lucro Real'],['dp','Departamento pessoal']].forEach(function(x){t.appendChild(btn(x[1],x[0]===reg,function(){reg=x[0];renderObr();}));});
+ document.getElementById('obr').innerHTML=OB[reg].map(function(g){return '<div class="obr-card"><h3>'+g[0]+'</h3><ul>'+g[1].map(function(i){return '<li><b>'+i[0]+'</b><small>'+i[1]+'</small></li>';}).join('')+'</ul></div>';}).join('');}
+renderObr();
+document.getElementById('ano').textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

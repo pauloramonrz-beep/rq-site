@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* impede abrir dentro de outro site (clickjacking) */try{if(top!==self&&top.location.host!==location.host)throw 0;}catch(x){top.location=location.href;}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle Financeiro | RQ Contabilidade Empresarial</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#153157">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#153157;--blue2:#1D4170;--blue3:#0E2442;--ink:#1B2A40;--muted:#5B687C;--line:#DFE7F1;--soft:#F3F6FB;--green:#0F7A4D;--red:#B42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:400 15px/1.5 DM Sans,Arial,sans-serif}
+h1,h2,h3{font-family:'Montserrat',DM Sans,sans-serif;margin:0;letter-spacing:-.01em}
+a{color:var(--blue)}
+header{background:var(--blue);color:#fff}
+.top{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{color:#fff;text-decoration:none;display:flex;flex-direction:column;line-height:1}
+.logo b{font:700 22px 'Montserrat',sans-serif;letter-spacing:.14em}.logo small{font-size:9px;letter-spacing:.3em;margin-top:4px;opacity:.85}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.top nav a{color:#fff;text-decoration:none;opacity:.9}.top nav a:hover{opacity:1;text-decoration:underline}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:20px}
+.title{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.title h1{font-size:30px;color:var(--blue2)}.title p{margin:4px 0 0;color:var(--muted)}
+.badge{font-size:12px;font-weight:600;background:#FFF4D6;color:#7A4B00;border-radius:999px;padding:5px 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:18px;color:var(--blue2);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;background:#fff;width:100%}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.btn{font:600 14px DM Sans,sans-serif;border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.b-blue{background:var(--blue);color:#fff}.b-blue:hover{background:var(--blue2)}
+.b-line{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.b-line:hover{background:var(--soft)}
+.b-text{background:transparent;color:var(--muted);min-height:36px;padding:0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.kpi span{font-size:13px;color:var(--muted);font-weight:600}
+.kpi strong{display:block;font:700 26px 'Montserrat',sans-serif;margin-top:4px}
+.kpi.main{background:var(--blue);border-color:var(--blue);color:#fff}.kpi.main span{color:#D9E3FF}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.cols{display:flex;flex-wrap:wrap;gap:20px}.cols>.card{flex:1 1 340px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;font:600 14px DM Sans,sans-serif;padding:0 16px;min-height:44px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.val{text-align:right;font-weight:600;white-space:nowrap}
+td select{min-height:36px;padding:6px 8px;font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.cat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--blue);background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;display:none;z-index:50}
+.help{font-size:13px;color:var(--muted);margin:10px 0 0}
+#print{display:none}
+@media print{
+  body{background:#fff}header,main,.toast{display:none!important}
+  #print{display:block;padding:10mm;font-size:11pt;color:#000}
+  #print h1{font-size:18pt;color:#1D4170}#print table{min-width:0;font-size:9.5pt}
+  #print th{background:#E9F0F9}#print .sum{display:flex;gap:24px;margin:10px 0 16px}
+}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #DDE3F2;margin:0 0 18px}.tabs button{border:0;background:none;color:#5B687C;font:600 15px DM Sans,system-ui,sans-serif;padding:12px 14px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent}.tabs button[aria-selected="true"]{color:#153157;border-color:#153157}
+input.sm{min-height:36px}
+#tc input{min-height:36px;padding:6px 8px}
+</style>
+<script src="/assets/fin-export.js?v=202612212130"></script>
+<script>document.write('<style>'+NXF.FILTRO_CSS+NXF.DRE_CSS.replace(/font-size:12px/,'font-size:13px')+' table.dre{min-width:520px}</style>');</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/auth.js?v=202612212130"></script>
+<script>
+(function(){var cid=null;try{cid=sessionStorage.getItem('nx_client');}catch(e){}
+if(!cid){(window.top||window).location.href='/portal/';return;}
+window.NX_FIN_CID=cid;window.NX_FIN_EMBED=(window.top!==window);
+if(window.NX_FIN_EMBED)document.documentElement.classList.add('embed');})();
+</script>
+<style>.embed header{display:none}.embed main{padding:0 0 30px;max-width:none}.embed body{background:transparent}.embed .title{display:none}</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+</head>
+<body>
+<header>
+<div class="top">
+<a class="logo" href="/"><img src="/assets/logo-rq-branco.png" alt="RQ Contabilidade Empresarial" style="height:42px"></a>
+<nav aria-label="Portal"><a href="/portal/">Voltar ao portal</a></nav>
+</div>
+</header>
+
+<main>
+<div class="title">
+<div><h1>Controle Financeiro</h1><p>Bancos e dinheiro em espécie, extratos, DRE gerencial e exportação para a contabilidade.</p></div>
+<span class="badge">Protótipo · dados salvos só neste navegador</span>
+</div>
+
+<section class="card" aria-labelledby="h-emp">
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 id="h-emp" style="margin:0">Empresa e contas</h2><div class="row"><button class="btn b-line" type="button" id="add_bank">+ Conta bancária</button><button class="btn b-line" type="button" id="add_cash">+ Caixa (dinheiro)</button></div></div>
+<div class="grid" style="margin-bottom:14px">
+<label>Empresa<input id="e_nome" placeholder="Razão social"></label>
+<label>CNPJ / CPF<input id="e_doc" placeholder="00.000.000/0001-00"></label>
+</div>
+<div class="tbl"><table style="min-width:760px">
+<thead><tr><th>Nome da conta</th><th>Tipo</th><th>Cód. banco</th><th>Agência</th><th>Conta</th><th>Saldo inicial</th><th style="text-align:right">Saldo atual</th><th><span class="sr">Ações</span></th></tr></thead>
+<tbody id="tc"></tbody></table></div>
+<p class="help">Cadastre todas as contas bancárias e o caixa (dinheiro em espécie). Banco, agência e conta devem ser iguais aos do Domínio. O saldo inicial é o saldo antes do primeiro lançamento.</p>
+</section>
+
+<div class="tabs" role="tablist" style="margin-bottom:16px"><button role="tab" id="tab_mov" aria-selected="true">Movimentação</button><button role="tab" id="tab_dre" aria-selected="false">DRE gerencial</button></div>
+<div id="pg_mov">
+<section class="card" aria-labelledby="h-fil"><h2 id="h-fil">Filtros do relatório</h2><div id="filtros"></div><p class="help" style="margin-top:0">Os filtros valem para os números, a tabela de lançamentos, a DRE (contas) e as exportações (OFX, OFC, PDF e CSV).</p></section>
+
+<div class="kpis">
+<div class="kpi"><span>Entradas no período</span><strong class="pos" id="k_in">R$ 0,00</strong></div>
+<div class="kpi"><span>Saídas no período</span><strong class="neg" id="k_out">R$ 0,00</strong></div>
+<div class="kpi"><span>Resultado do período</span><strong id="k_res">R$ 0,00</strong></div>
+<div class="kpi main"><span>Saldo final</span><strong id="k_saldo">R$ 0,00</strong></div>
+</div>
+
+<div class="cols">
+<section class="card" aria-labelledby="h-new">
+<h2 id="h-new">Novo lançamento</h2>
+<form id="f_new" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+<label>Tipo<select id="n_tipo"><option value="in">Entrada</option><option value="out" selected>Saída</option><option value="tr">Transferência entre contas</option></select></label>
+<label>Data<input id="n_data" type="date" required></label>
+<label id="l_conta">Conta<select id="n_conta"></select></label>
+<label id="l_para" hidden>Para a conta<select id="n_para"></select></label>
+<label style="grid-column:1/-1">Descrição<input id="n_desc" required placeholder="Ex.: Pagamento fornecedor X"></label>
+<label id="l_cat">Categoria<select id="n_cat"></select></label>
+<label>Valor (R$)<input id="n_valor" required placeholder="0,00" inputmode="decimal"></label>
+<div style="grid-column:1/-1"><button class="btn b-blue" type="submit">Adicionar lançamento</button></div>
+</form>
+<p class="help">Depósito do dinheiro no banco ou saque: use “Transferência entre contas” — não entra como receita nem despesa.</p>
+</section>
+
+<section class="card" aria-labelledby="h-imp">
+<h2 id="h-imp">Importar extrato ou planilha</h2>
+<label style="margin-bottom:12px">Lançar na conta<select id="i_conta"></select></label>
+<div class="drop" id="drop">
+<p style="margin:0 0 12px">Arraste o arquivo aqui ou escolha no computador</p>
+<label class="btn b-line" style="display:inline-flex;flex-direction:row;color:var(--blue)">Escolher arquivo<input type="file" id="file" accept=".ofx,.ofc,.csv,.txt,.xlsx,.xls" style="display:none"></label>
+<p class="help">Aceita OFX do banco ou planilha (Excel ou CSV) com as colunas Data, Descrição e Valor — ou Entrada e Saída. Colunas opcionais: Categoria e Conta.</p>
+</div>
+<p class="help">Use a planilha para o <b>caixa em dinheiro</b> ou para extratos sem OFX. Se a planilha tiver a coluna Conta (nome ou número), cada linha vai para a conta certa; senão, vai para a conta escolhida acima. <button class="btn b-text" type="button" id="b_modelo" style="padding:0">Baixar planilha modelo</button></p>
+</section>
+</div>
+
+<section class="card" aria-labelledby="h-list">
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+<h2 id="h-list" style="margin:0">Lançamentos</h2>
+<span class="help" id="l_info" style="margin:0"></span>
+</div>
+<div class="tbl"><table>
+<thead><tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Conta</th><th scope="col">Categoria</th><th scope="col">Origem</th><th scope="col" style="text-align:right">Valor</th><th scope="col"><span class="sr">Ações</span></th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+</section>
+
+</div>
+<div id="pg_dre" hidden>
+<section class="card" aria-labelledby="h-dre">
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+<h2 id="h-dre" style="margin:0">DRE gerencial financeira</h2>
+<div class="row">
+<label>Contas<select id="d_conta"></select></label>
+<label>Período<select id="d_modo"><option value="mes">Mês</option><option value="tri">Trimestre</option><option value="ano" selected>Ano (mês a mês)</option><option value="12m">Últimos 12 meses</option></select></label>
+<label>Referência<input type="month" id="d_ref"></label>
+<button class="btn b-blue" type="button" id="d_pdf">Baixar PDF</button>
+</div>
+</div>
+<div class="tbl" id="dre"></div>
+<p class="help">Regime de caixa (bancos e dinheiro em espécie). Transferências entre contas não entram no resultado. Classifique bem as categorias para a DRE ficar fiel.</p>
+</section>
+</div>
+<div id="pg_mov2">
+
+<div class="cols">
+<section class="card" aria-labelledby="h-cat">
+<h2 id="h-cat">Resumo por categoria</h2>
+<div id="cats"></div>
+</section>
+<section class="card" aria-labelledby="h-exp">
+<h2 id="h-exp">Exportar para a contabilidade</h2>
+<p style="margin:0 0 14px;color:var(--muted)">Exporta os lançamentos filtrados. OFX e OFC são gerados por conta: escolha uma única conta nos filtros.</p>
+<div class="row">
+<button class="btn b-blue" type="button" id="x_ofx">Baixar OFX</button>
+<button class="btn b-line" type="button" id="x_ofc">Baixar OFC</button>
+<button class="btn b-line" type="button" id="x_pdf">Gerar PDF</button>
+<button class="btn b-line" type="button" id="x_csv">Baixar CSV</button>
+</div>
+<p class="help"><b>No Domínio:</b> use o OFX em <i>Importação de extrato bancário</i>. O PDF é o relatório para conferência e arquivo.</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<div class="row"><button class="btn b-text" type="button" id="b_demo">Carregar dados de exemplo</button><button class="btn b-text" type="button" id="b_clear">Apagar tudo</button></div>
+</section>
+</div>
+</div>
+</main>
+
+<div id="print"></div>
+<div class="toast" role="status" id="toast"></div>
+
+<script>
+(function(){
+var CATS_IN=NXF.CATS_IN,CATS_OUT=NXF.CATS_OUT,TR=NXF.TRANSF,num=NXF.num;
+var KEY='rqs_fin_v1_'+(window.NX_FIN_CID||'x');
+var st={emp:{},contas:[],items:[],f:NXF.filtroPadrao(),dmodo:'ano',dref:''};
+function dados(){return {emp:st.emp,contas:st.contas,items:st.items};}
+function norm(){var d={emp:st.emp,contas:st.contas,items:st.items};NXF.contas(d);st.contas=d.contas;}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){st.emp=d.emp||{};st.contas=d.contas||[];st.items=d.items||[];}}catch(e){}norm();}
+var LEITURA=false;try{LEITURA=sessionStorage.getItem('nx_leitura')==='1';}catch(x){}
+var REAL=/^[0-9a-f-]{36}$/i.test(window.NX_FIN_CID||'')&&window.NXA&&NXA.ok,tSave=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(dados()));}catch(e){}
+  if(REAL&&!LEITURA){clearTimeout(tSave);tSave=setTimeout(function(){NXA.sb.from('financeiro').upsert({empresa_id:window.NX_FIN_CID,dados:dados(),atualizado_em:new Date().toISOString()}).then(function(r){if(r.error)toast('Não foi possível salvar no servidor: '+r.error.message);});},700);}}
+function $(id){return document.getElementById(id);}
+function brl(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function fdate(iso){var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},2800);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function conta(id){return st.contas.filter(function(c){return c.id===id;})[0];}
+function cNome(c){return c?(c.nome||(c.tipo==='caixa'?'Caixa':'Banco '+(c.banco||''))):'—';}
+function catOpts(sel,tipo){var l=tipo==='tr'?[TR]:tipo==='in'?CATS_IN:CATS_OUT;if(sel&&l.indexOf(sel)<0&&sel!==TR)l=[sel].concat(l);return l.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>';}).join('');}
+function contaOpts(sel,todas,soBanco){return (todas?'<option value="">Todas as contas</option>':'')+st.contas.filter(function(c){return !soBanco||c.tipo==='banco';}).map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+esc(cNome(c))+'</option>';}).join('');}
+function period(){return NXF.filtrar(st.items,st.f,st.contas);}
+function itensContas(){return st.items.filter(function(i){return !st.dconta||i.conta===st.dconta;});}
+
+function render(){
+  ['nome','doc'].forEach(function(k){var el=$('e_'+k);if(document.activeElement!==el)el.value=st.emp[k]||'';});
+  var foco=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tc');
+  if(!foco)$('tc').innerHTML=st.contas.map(function(c){var b=c.tipo==='banco',at=NXF.saldoAte(dados(),c.id);
+    return '<tr><td><input data-c="'+c.id+'" data-k="nome" value="'+esc(c.nome||'')+'" aria-label="Nome da conta"></td><td>'+(b?'Banco':'Dinheiro')+'</td>'+
+      (b?'<td><input data-c="'+c.id+'" data-k="banco" value="'+esc(c.banco||'')+'" inputmode="numeric" style="width:80px" aria-label="Código do banco"></td><td><input data-c="'+c.id+'" data-k="ag" value="'+esc(c.ag||'')+'" style="width:90px" aria-label="Agência"></td><td><input data-c="'+c.id+'" data-k="conta" value="'+esc(c.conta||'')+'" style="width:120px" aria-label="Conta"></td>':'<td colspan="3" style="color:var(--muted)">—</td>')+
+      '<td><input data-c="'+c.id+'" data-k="saldo" value="'+esc(c.saldo||'')+'" inputmode="decimal" style="width:120px" aria-label="Saldo inicial"></td><td class="val '+(at>=0?'pos':'neg')+'">'+brl(at)+'</td><td><button class="btn b-text" type="button" data-cdel="'+c.id+'">Excluir</button></td></tr>';}).join('');
+  ['n_conta','i_conta'].forEach(function(id,ix){var el=$(id),v=el.value;el.innerHTML=contaOpts(v||(st.contas[0]&&st.contas[0].id),false,false);});
+  var pv=$('n_para').value;$('n_para').innerHTML=contaOpts(pv||(st.contas[1]||{}).id);
+  var fe=$('filtros');if(!(document.activeElement&&fe.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)&&document.activeElement.type!=='checkbox')){var ab=fe.querySelector('details[open]');fe.innerHTML=NXF.filtroHTML(st.f,st.contas);NXF.bindFiltro(fe,st.f,function(o){render();NXF.reabrir(fe,o);},st.dref);if(ab)NXF.reabrir(fe,ab.id);}
+  var l=period(),inn=0,out=0,bycat={};
+  l.forEach(function(i){if(i.valor>=0)inn+=i.valor;else out+=i.valor;bycat[i.cat]=(bycat[i.cat]||0)+i.valor;});
+  var ini=NXF.saldoIni(dados(),st.f);$('l_info').textContent=l.length+' lançamento(s) · '+NXF.resumoFiltro(st.f,st.contas);
+  $('k_in').textContent=brl(inn);$('k_out').textContent=brl(Math.abs(out));
+  var r=inn+out;$('k_res').textContent=brl(r);$('k_res').className=r>=0?'pos':'neg';
+  $('k_saldo').textContent=brl(ini+r);
+  $('tb').innerHTML=l.length?l.map(function(i){var tipo=i.cat===TR?'tr':i.valor>=0?'in':'out';return '<tr><td>'+fdate(i.data)+'</td><td>'+esc(i.desc)+'</td><td><select data-mv="'+i.id+'" aria-label="Conta">'+contaOpts(i.conta)+'</select></td><td>'+(tipo==='tr'?'<span style="color:var(--muted)">'+TR+'</span>':'<select data-id="'+i.id+'" aria-label="Categoria">'+catOpts(i.cat,tipo)+'</select>')+'</td><td>'+(i.orig==='banco'?'Extrato':i.orig==='planilha'?'Planilha':'Manual')+'</td><td class="val '+(i.valor>=0?'pos':'neg')+'">'+brl(i.valor)+'</td><td><button class="btn b-text" data-del="'+i.id+'" aria-label="Excluir lançamento">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="7" class="empty">Nenhum lançamento no período. Adicione um lançamento ou importe o extrato.</td></tr>';
+  var max=Math.max.apply(null,Object.keys(bycat).map(function(k){return Math.abs(bycat[k]);}).concat([1]));
+  var keys=Object.keys(bycat).sort(function(a,b){return Math.abs(bycat[b])-Math.abs(bycat[a]);});
+  $('cats').innerHTML=keys.length?keys.map(function(k){return '<div class="cat"><div style="flex:1"><div>'+esc(k)+'</div><div class="bar"><i style="width:'+(Math.abs(bycat[k])/max*100).toFixed(1)+'%"></i></div></div><strong class="'+(bycat[k]>=0?'pos':'neg')+'">'+brl(bycat[k])+'</strong></div>';}).join(''):'<p class="empty" style="padding:10px">Sem dados no período.</p>';
+  if(st.dconta&&!conta(st.dconta))st.dconta='';$('d_conta').innerHTML='<option value="">Todas (bancos e caixa)</option>'+st.contas.map(function(c){return '<option value="'+c.id+'"'+(c.id===st.dconta?' selected':'')+'>'+esc(cNome(c))+'</option>';}).join('');
+  $('d_modo').value=st.dmodo;$('d_ref').value=st.dref;
+  $('dre').innerHTML=NXF.dreHTML(NXF.dre(itensContas(),NXF.mesesDe(st.dmodo,st.dref)));
+}
+
+// empresa e contas
+['nome','doc'].forEach(function(k){$('e_'+k).addEventListener('input',function(e){st.emp[k]=e.target.value;save();});});
+$('tc').addEventListener('input',function(e){var id=e.target.getAttribute('data-c');if(!id)return;conta(id)[e.target.getAttribute('data-k')]=e.target.value;save();});
+$('tc').addEventListener('change',function(){render();});
+$('tc').addEventListener('click',function(e){var id=e.target.getAttribute('data-cdel');if(!id)return;var n=st.items.filter(function(i){return i.conta===id;}).length;
+  if(st.contas.length<2){toast('Mantenha pelo menos uma conta.');return;}if(n){toast('Esta conta tem '+n+' lançamento(s). Mova-os para outra conta antes de excluir.');return;}
+  if(!confirm('Excluir a conta '+cNome(conta(id))+'?'))return;st.contas=st.contas.filter(function(c){return c.id!==id;});st.f.contas=st.f.contas.filter(function(x){return x!==id;});save();render();});
+$('add_bank').addEventListener('click',function(){st.contas.push({id:uid(),tipo:'banco',nome:'Banco '+(st.contas.filter(function(c){return c.tipo==='banco';}).length+1),banco:'',ag:'',conta:'',saldo:'0'});save();render();var x=$('tc').querySelectorAll('input[data-k="nome"]');x[x.length-1].focus();x[x.length-1].select();});
+$('add_cash').addEventListener('click',function(){st.contas.push({id:uid(),tipo:'caixa',nome:'Caixa '+(st.contas.filter(function(c){return c.tipo==='caixa';}).length+1),saldo:'0'});save();render();});
+// novo
+function fillCats(){var t=$('n_tipo').value;$('n_cat').innerHTML=catOpts('',t);$('l_cat').hidden=t==='tr';$('l_para').hidden=t!=='tr';$('l_conta').firstChild.textContent=t==='tr'?'Da conta':'Conta';}
+$('n_tipo').addEventListener('change',fillCats);
+$('f_new').addEventListener('submit',function(e){e.preventDefault();var v=Math.abs(num($('n_valor').value)),t=$('n_tipo').value,c=$('n_conta').value,d=$('n_data').value,ds=$('n_desc').value.trim();if(!v){toast('Informe um valor válido.');return;}
+  if(t==='tr'){var p=$('n_para').value;if(p===c){toast('Escolha contas diferentes.');return;}var g=uid();
+    st.items.push({id:uid(),data:d,desc:ds,cat:TR,valor:-v,orig:'manual',conta:c,par:g},{id:uid(),data:d,desc:ds,cat:TR,valor:v,orig:'manual',conta:p,par:g});}
+  else st.items.push({id:uid(),data:d,desc:ds,cat:$('n_cat').value,valor:t==='in'?v:-v,orig:'manual',conta:c});
+  save();$('n_desc').value='';$('n_valor').value='';render();toast('Lançamento adicionado.');});
+// tabela
+$('tb').addEventListener('change',function(e){var id=e.target.getAttribute('data-id'),mv=e.target.getAttribute('data-mv');
+  if(id)st.items.forEach(function(i){if(i.id===id)i.cat=e.target.value;});if(mv)st.items.forEach(function(i){if(i.id===mv)i.conta=e.target.value;});if(id||mv){save();render();}});
+$('tb').addEventListener('click',function(e){var id=e.target.getAttribute('data-del');if(!id)return;var it=st.items.filter(function(i){return i.id===id;})[0];st.items=st.items.filter(function(i){return i.id!==id&&!(it.par&&i.par===it.par);});save();render();});
+$('d_conta').addEventListener('change',function(e){st.dconta=e.target.value;render();});
+$('d_modo').addEventListener('change',function(e){st.dmodo=e.target.value;render();});
+$('d_ref').addEventListener('change',function(e){if(e.target.value){st.dref=e.target.value;render();}});
+$('d_pdf').addEventListener('click',function(){NXF.drePdf({emp:st.emp,items:itensContas(),meses:NXF.mesesDe(st.dmodo,st.dref),contas:st.dconta?cNome(conta(st.dconta)):'Todas (bancos e caixa)',por:st.emp.nome||''});});
+
+// importação
+function guessCat(desc,v){var d=desc.toLowerCase();
+  if(v>=0){if(/rend|juros|aplic/.test(d))return 'Rendimentos financeiros';if(/emprest|empr[ée]stimo|financiam/.test(d))return 'Empréstimos recebidos';return 'Receita de serviços';}
+  if(/tarifa|tar\.|pacote serv|manut.*conta|iof/.test(d))return 'Tarifas bancárias';
+  if(/\bdas\b|simples|pgdas|\biss\b/.test(d))return 'Impostos sobre o faturamento';
+  if(/darf|gps|fgts|icms|tribut|receita fed|iptu|ipva|taxa/.test(d))return 'Impostos e taxas';
+  if(/aluguel|condom/.test(d))return 'Aluguel';
+  if(/energia|luz|agua|água|internet|telefon|vivo|claro|tim\b|oi\b/.test(d))return 'Energia, água e internet';
+  if(/salari|folha|ferias|férias|13|inss/.test(d))return 'Folha e encargos';
+  if(/pro.?labore|pró.?labore/.test(d))return 'Pró-labore';
+  if(/combust|posto|uber|99/.test(d))return 'Combustível e transporte';
+  if(/juros|multa|mora/.test(d))return 'Juros e multas';
+  if(/parcela.*empr|financiam/.test(d))return 'Parcelas de empréstimos';
+  return 'A classificar';}
+function tag(block,t){var m=new RegExp('<'+t+'>([^<\\r\\n]*)','i').exec(block);return m?m[1].trim():'';}
+var alvo=null;
+function parseOFX(txt){var out=[];var parts=txt.split(/<STMTTRN>/i).slice(1);
+  parts.forEach(function(p){var b=p.split(/<\/STMTTRN>/i)[0];var d=tag(b,'DTPOSTED').slice(0,8);var v=num(tag(b,'TRNAMT').replace(',', '.'));
+    var desc=tag(b,'MEMO')||tag(b,'NAME')||'Lançamento bancário';if(d.length===8)out.push({data:d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8),desc:desc,valor:v,fitid:tag(b,'FITID')});});
+  var bid=tag(txt,'BANKID').replace(/^0+(?=\d{3})/,''),acc=tag(txt,'ACCTID'),br=tag(txt,'BRANCHID'),so=function(x){return String(x||'').replace(/\D/g,'');};
+  var ach=acc&&st.contas.filter(function(c){return c.tipo==='banco'&&so(c.conta)&&so(c.conta)===so(acc);})[0];
+  if(ach)alvo=ach.id;else{var c=conta($('i_conta').value);if(c&&!c.conta&&!c.banco){c.banco=bid;c.conta=acc;c.ag=br;}}
+  return out;}
+function dataISO(v){if(v==null||v==='')return null;if(typeof v==='number'){var d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10);}v=String(v).trim();var m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(v);if(m){var y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');}m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v);return m?m[0]:null;}
+function nrm(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();}
+function parseLinhas(rows){var out=[],h=-1,col={};
+  for(var r=0;r<Math.min(rows.length,15);r++){var hs=rows[r].map(nrm);if(hs.some(function(x){return /^data/.test(x);})&&hs.some(function(x){return /valor|entrada|saida|credito|debito/.test(x);})){h=r;hs.forEach(function(x,i){if(/^data/.test(x)&&col.data==null)col.data=i;else if(/descri|historico|lancamento|memo/.test(x)&&col.desc==null)col.desc=i;else if(/^valor/.test(x)&&col.valor==null)col.valor=i;else if(/entrada|credito|receb/.test(x)&&col.ent==null)col.ent=i;else if(/saida|debito|pago|pagamento/.test(x)&&col.sai==null)col.sai=i;else if(/categ/.test(x))col.cat=i;else if(/conta|banco/.test(x))col.conta=i;else if(/^tipo/.test(x))col.tipo=i;});break;}}
+  if(h<0){col={data:0,desc:1,valor:-1};}
+  rows.slice(h+1).forEach(function(c){if(!c||!c.length)return;var iso=dataISO(c[col.data]);if(!iso)return;var v;
+    if(col.valor!=null&&col.valor>=0)v=num(c[col.valor]);else if(col.valor===-1)v=num(c[c.length-1]);else v=num(c[col.ent])-Math.abs(num(c[col.sai]));
+    if(col.tipo!=null&&/sa[ií]da|d[ée]bito|despesa|pag/i.test(String(c[col.tipo]||'')))v=-Math.abs(v);
+    if(!v)return;var o={data:iso,desc:String((col.desc!=null?c[col.desc]:'')||'Lançamento').trim(),valor:Math.round(v*100)/100};
+    if(col.cat!=null&&c[col.cat]){var ct=String(c[col.cat]).trim(),all=CATS_IN.concat(CATS_OUT),hit=all.filter(function(x){return nrm(x)===nrm(ct);})[0];if(hit)o.cat=hit;}
+    if(col.conta!=null&&c[col.conta]){var cn=nrm(c[col.conta]),so=cn.replace(/\D/g,''),k=st.contas.filter(function(x){return nrm(x.nome)===cn||(so&&String(x.conta||'').replace(/\D/g,'')===so)||(x.tipo==='caixa'&&/caixa|dinheiro|especie/.test(cn));})[0];if(k)o.conta=k.id;}
+    out.push(o);});return out;}
+function parseCSV(txt){var sep=(txt.split('\n')[0].match(/;/g)||[]).length>=(txt.split('\n')[0].match(/,/g)||[]).length?';':',';return parseLinhas(txt.split(/\r?\n/).filter(function(l){return l.trim();}).map(function(l){return l.split(sep).map(function(x){return x.replace(/^"|"$/g,'').trim();});}));}
+function lerXlsx(f,cb){var go=function(){var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:false});var ws=wb.Sheets[wb.SheetNames[0]];cb(parseLinhas(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})));}catch(e){toast('Não consegui ler a planilha.');}};rd.readAsArrayBuffer(f);};
+  if(window.XLSX)return go();var sc=document.createElement('script');sc.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';sc.onload=go;sc.onerror=function(){toast('Não consegui abrir o leitor de Excel. Salve a planilha como CSV e tente de novo.');};document.head.appendChild(sc);}
+function importFile(f){if(/\.xlsx?$/i.test(f.name)){alvo=null;lerXlsx(f,function(l){incluir(l,'planilha');});return;}var rd=new FileReader();rd.onload=function(){var buf=new Uint8Array(rd.result),txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(x){txt=new TextDecoder('windows-1252').decode(buf);}txt=txt.replace(/^\ufeff/,'');alvo=null;var ofx=/<STMTTRN>|<OFC>/i.test(txt);var l=ofx?parseOFX(txt):parseCSV(txt);incluir(l,ofx?'banco':'planilha');};rd.readAsArrayBuffer(f);}
+function incluir(l,orig){
+  if(!l.length){toast('Não encontrei lançamentos nesse arquivo.');return;}var ct=alvo||$('i_conta').value;
+  var seen={};st.items.forEach(function(i){seen[i.conta+'|'+i.data+'|'+i.valor.toFixed(2)+'|'+i.desc]=1;});var n=0;
+  var usadas={};l.forEach(function(x){var cc=x.conta||ct;usadas[cc]=1;var k=cc+'|'+x.data+'|'+x.valor.toFixed(2)+'|'+x.desc;if(seen[k])return;seen[k]=1;n++;st.items.push({id:uid(),data:x.data,desc:x.desc,cat:x.cat||guessCat(x.desc,x.valor),valor:x.valor,orig:orig,fitid:x.fitid||'',conta:cc});});
+  l.sort(function(a,b){return a.data<b.data?-1:1;});
+  st.f.contas=Object.keys(usadas);st.f.per='pers';st.f.fim=l[l.length-1].data;st.f.ini=l[0].data;save();render();toast(n+' lançamento(s) importado(s) em '+Object.keys(usadas).map(function(id){return cNome(conta(id));}).join(', ')+'.'+(l.length>n?' '+(l.length-n)+' repetido(s) ignorado(s).':''));}
+$('file').addEventListener('change',function(e){if(e.target.files[0])importFile(e.target.files[0]);e.target.value='';});
+var dr=$('drop');['dragenter','dragover'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.add('over');});});
+['dragleave','drop'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.remove('over');});});
+dr.addEventListener('drop',function(e){if(e.dataTransfer.files[0])importFile(e.dataTransfer.files[0]);});
+
+// exportação
+function per(){return NXF.nomePer(st.f,st.contas);}
+function ini(){return NXF.saldoIni(dados(),st.f);}
+function umaConta(){return st.f.contas.length===1?conta(st.f.contas[0]):null;}
+function empConta(){var c=umaConta()||{};return Object.assign({},st.emp,{tipo:c.tipo,banco:c.banco,ag:c.ag,conta:c.tipo==='caixa'?'CAIXA':c.conta,contaNome:cNome(c)});}
+function need(){var c=umaConta();if(!c){toast('Para OFX/OFC, escolha uma única conta em Filtros › Contas.');var d=document.getElementById('nxf_contas');if(d){d.open=true;d.scrollIntoView({block:'center'});}return null;}
+  var l=period();if(!l.length){toast('Não há lançamentos com esses filtros.');return null;}
+  if(c.tipo==='banco'&&(!c.banco||!c.conta)){toast('Preencha banco e conta de '+cNome(c)+' antes de exportar.');return null;}return l;}
+$('x_ofx').addEventListener('click',function(){var l=need();if(!l)return;NXF.baixar(NXF.ofx(empConta(),l,ini()),NXF.nome(st.emp,per(),'ofx'),'application/x-ofx');toast('Arquivo OFX gerado.');});
+$('x_ofc').addEventListener('click',function(){var l=need();if(!l)return;NXF.baixar(NXF.ofc(empConta(),l,ini()),NXF.nome(st.emp,per(),'ofc'),'application/octet-stream');toast('Arquivo OFC gerado.');});
+$('x_csv').addEventListener('click',function(){var l=period();if(!l.length){toast('Não há lançamentos com esses filtros.');return;}NXF.baixar(NXF.csv(l.map(function(i){return Object.assign({},i,{desc:i.desc+' ['+cNome(conta(i.conta))+']'});})),NXF.nome(st.emp,per(),'csv'),'text/csv;charset=utf-8');toast('CSV gerado.');});
+$('x_pdf').addEventListener('click',function(){var l=period();if(!l.length){toast('Não há lançamentos com esses filtros.');return;}var c=umaConta();
+  NXF.pdf({emp:Object.assign({},st.emp,c?{banco:c.tipo==='caixa'?'Dinheiro em espécie':c.banco,ag:c.ag,conta:c.tipo==='caixa'?cNome(c):c.conta}:{banco:'Todas as contas',ag:'—',conta:st.contas.length+' contas'}),items:l.map(function(i){return c?i:Object.assign({},i,{desc:i.desc+' · '+cNome(conta(i.conta))});}),ini:ini(),perTxt:st.f.ini?fdate(st.f.ini)+' a '+fdate(st.f.fim||st.f.ini):'Todo o período',filtro:NXF.resumoFiltro(st.f,st.contas),por:st.emp.nome||''});});
+
+// demo / limpar
+$('b_demo').addEventListener('click',function(){var m=new Date();var ym=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0');
+  st.emp={nome:'Clínica Exemplo Ltda',doc:'00.000.000/0001-00'};st.contas=[{id:'c1',tipo:'banco',nome:'Itaú',banco:'341',ag:'1234',conta:'56789-0',saldo:'5.000,00'},{id:'c2',tipo:'banco',nome:'DM Sans',banco:'077',ag:'0001',conta:'1234567-8',saldo:'1.200,00'},{id:'cx',tipo:'caixa',nome:'Caixa (dinheiro em espécie)',saldo:'300,00'}];
+  var ex=[['03','Recebimento paciente - consultas','Receita de serviços',4200,'c1'],['04','Consultas pagas em dinheiro','Vendas em dinheiro',850,'cx'],['05','Pagamento aluguel sala','Aluguel',-1800,'c1'],['07','Tarifa pacote de serviços','Tarifas bancárias',-49.9,'c1'],['10','Recebimento convênio','Receita de serviços',6350,'c2'],['12','Fornecedor materiais','Materiais e insumos',-980.4,'c2'],['15','Pró-labore sócio','Pró-labore',-3000,'c1'],['20','DAS Simples Nacional','Impostos sobre o faturamento',-712.35,'c1'],['22','Compra de café e copos','Outras saídas',-64,'cx'],['25','Energia elétrica','Energia, água e internet',-310.22,'c2']];
+  st.items=ex.map(function(e,ix){return {id:uid(),data:ym+'-'+e[0],desc:e[1],cat:e[2],valor:e[3],orig:ix%2?'banco':'manual',conta:e[4]};});
+  st.items.push({id:uid(),data:ym+'-26',desc:'Depósito do dinheiro no banco',cat:TR,valor:-600,orig:'manual',conta:'cx',par:'p1'},{id:uid(),data:ym+'-26',desc:'Depósito do dinheiro no banco',cat:TR,valor:600,orig:'manual',conta:'c1',par:'p1'});
+  st.f=NXF.filtroPadrao(ym);save();render();toast('Dados de exemplo carregados.');});
+$('b_clear').addEventListener('click',function(){if(!confirm('Apagar todos os lançamentos e contas?'))return;st.emp={};st.contas=[];st.items=[];st.f=NXF.filtroPadrao();norm();save();render();toast('Dados apagados.');});
+
+$('b_modelo').addEventListener('click',function(){var hoje=new Date().toISOString().slice(0,10).split('-').reverse().join('/');NXF.baixar('\ufeffData;Descrição;Entrada;Saída;Categoria;Conta\r\n'+hoje+';Venda em dinheiro;150,00;;Vendas em dinheiro;Caixa\r\n'+hoje+';Compra de material;;45,90;Materiais e insumos;Caixa\r\n','planilha_modelo_caixa.csv','text/csv;charset=utf-8');});
+function aba(t){$('pg_mov').hidden=t!=='mov';$('pg_mov2').hidden=t!=='mov';$('pg_dre').hidden=t!=='dre';$('tab_mov').setAttribute('aria-selected',t==='mov');$('tab_dre').setAttribute('aria-selected',t==='dre');}
+$('tab_mov').addEventListener('click',function(){aba('mov');});$('tab_dre').addEventListener('click',function(){aba('dre');});
+load();var t=new Date();$('n_data').value=t.toISOString().slice(0,10);st.dref=t.toISOString().slice(0,7);fillCats();render();
+if(REAL)NXA.sb.from('financeiro').select('dados').eq('empresa_id',window.NX_FIN_CID).maybeSingle().then(function(r){if(r.error){toast('Sem acesso ao controle financeiro desta empresa.');return;}if(r.data&&r.data.dados){var d=r.data.dados;st.emp=d.emp||{};st.contas=d.contas||[];st.items=d.items||[];var antes=!d.contas;norm();if(antes)save();try{localStorage.setItem(KEY,JSON.stringify(dados()));}catch(e){}render();}else if(st.items.length){save();}});
+})();
+</script>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+</body>
+</html>
