@@ -27,7 +27,11 @@ $CFG = [
   'clicksign'    => ['token' => '', 'ambiente' => 'sandbox', 'signatarios_rq' => []],
   'hosts'        => ['sandbox' => 'https://sandbox.clicksign.com/api/v3', 'producao' => 'https://app.clicksign.com/api/v3'],
 ];
-if (is_file(__DIR__ . '/config.local.php')) { $CFG = array_replace_recursive($CFG, (array) require __DIR__ . '/config.local.php'); }
+$CFG_ERRO = null;
+if (is_file(__DIR__ . '/config.local.php')) {
+  try { $CFG = array_replace_recursive($CFG, (array) require __DIR__ . '/config.local.php'); }
+  catch (\Throwable $e) { $CFG_ERRO = 'Erro no config.local.php, linha ' . $e->getLine() . ' (' . get_class($e) . ')'; }
+}
 
 function resp(int $code, array $body): void { http_response_code($code); header('Content-Type: application/json; charset=utf-8'); echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
 function falha(int $code, string $msg): void { resp($code, ['ok' => false, 'erro' => $msg]); }
@@ -129,7 +133,7 @@ function pdf_texto(string $titulo, string $texto, string $rodape): string {
 $acao = $_GET['acao'] ?? '';
 $conf = trim((string) $CFG['clicksign']['token']) !== '';
 
-if ($acao === 'status') resp(200, ['ok' => true, 'configurado' => $conf, 'ambiente' => $CFG['clicksign']['ambiente'] === 'producao' ? 'producao' : 'sandbox', 'curl' => function_exists('curl_init'), 'iconv' => function_exists('iconv')]);
+if ($acao === 'status') resp(200, ['ok' => true, 'configurado' => $conf, 'config_erro' => $CFG_ERRO, 'ambiente' => $CFG['clicksign']['ambiente'] === 'producao' ? 'producao' : 'sandbox', 'curl' => function_exists('curl_init'), 'iconv' => function_exists('iconv')]);
 if (!$conf) falha(503, 'O Clicksign ainda não foi configurado no serviço.');
 $u = equipe();
 $in = json_decode((string) file_get_contents('php://input'), true) ?: [];
