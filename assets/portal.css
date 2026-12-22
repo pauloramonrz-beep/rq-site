@@ -222,3 +222,4 @@ tr[draggable="true"]{cursor:grab}
 .logo img{height:44px;width:auto;display:block}.logo .lg-c{display:none}.login .logo .lg-c,.box .logo .lg-c,.top .logo .lg-c{display:block}.login .logo .lg-b,.box .logo .lg-b,.top .logo .lg-b{display:none}
 /* menu lateral fixo: rola sozinho, sem arrastar a área de conteúdo */
 @media(min-width:761px){.app{flex-wrap:nowrap;align-items:flex-start}.side{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:6px}}
+.logo img{object-fit:contain;align-self:flex-start;max-width:100%}.login .logo img,.box .logo img{align-self:center}
