@@ -113,8 +113,10 @@ function rest(array $u, string $caminho): array {
 /** Confere acesso à empresa. $niveis = níveis do portal permitidos; equipe da RQ sempre pode. */
 function empresa_permitida(array $u, string $empresa, array $niveis): array {
   if (!preg_match('/^[0-9a-f-]{36}$/i', $empresa)) falha(400, 'Empresa inválida.');
-  $e = rest($u, 'empresas?id=eq.' . $empresa . '&select=id,razao_social,documento,municipio_ibge,trib,inscricoes,dados');
+  $e = rest($u, 'empresas?id=eq.' . $empresa . '&select=id,razao_social,documento,municipio_ibge,trib,inscricoes,dados,interno');
   if (!$e) falha(403, 'Você não tem acesso a esta empresa.');
+  /* cadastro interno da própria RQ: usa o CNPJ real do escritório */
+  if (!empty($e[0]['interno']) && trim(dig((string) $e[0]['documento']), '0') === '') $e[0]['documento'] = '18999929000131';
   $p = rest($u, 'perfis?id=eq.' . $u['id'] . '&select=tipo,nivel_eq');
   if (($p[0]['tipo'] ?? '') === 'equipe') return $e[0];
   $v = rest($u, 'empresa_usuarios?empresa_id=eq.' . $empresa . '&usuario_id=eq.' . $u['id'] . '&select=nivel');
