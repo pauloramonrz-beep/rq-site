@@ -3255,6 +3255,24 @@ EX.certificados=function(){var C=cdDb(),V=C.certVendas,E2=C.certEmis,ym=NX.ym();
   g('cdxls').onclick=function(){if(CDF.tab==='emissoes')NXR.xlsx('Emissoes_certificados',['Cliente','Tipo','Status','Agendamento','Emitido em','Validade','Responsável','Obs.'],E2.filter(ok).map(function(x){return [x.cliente,x.tipo,x.status,x.agenda||'',x.emitido?NX.fdate(x.emitido):'',x.validade?NX.fdate(x.validade):'',(staffBy(x.resp)||{}).nome||'',x.obs||''];}),'Emissões');
     else NXR.xlsx('Vendas_certificados',['Data','Cliente','Tipo','Certificadora','AR/TA','Valor','Pagamento','Obs.'],V.filter(ok).map(function(x){return [x.data?NX.fdate(x.data):NX.fcomp(x.mes||''),x.cliente,x.tipo,x.certificadora||'',x.ar||'',+x.valor||0,x.pagto||'',x.obs||''];}),'Vendas');};};
 NAVOK.certificados=1;NAV_NOVOS.push(['certificados','Certificados digitais',null]);
+/* ===================== MONITOR DE CERTIFICADOS DIGITAIS QUE VÃO VENCER ===================== */
+function certMon(){var out=[],vistos={};myClients().filter(cliAtivo).forEach(function(c){if(c.cert&&c.cert.validade){out.push({c:c,nome:c.fantasia||c.nome,tipo:'Certificado A1 (cofre)',val:c.cert.validade,orig:'cofre'});vistos[(c.fantasia||c.nome).toLowerCase()]=1;}});
+  var C=(db.crm||{});(C.certEmis||[]).forEach(function(x){if(!x.validade||x.status==='Cancelado'||vistos[String(x.cliente||'').toLowerCase()])return;out.push({c:null,nome:x.cliente,tipo:x.tipo||'Certificado',val:x.validade,orig:'emissao'});});
+  out.forEach(function(x){x.d=diasAte(x.val);});return out.sort(function(a,b){return a.d-b.d;});}
+/* avisa o cliente no portal 30, 15, 7 e 0 dias antes (uma vez por marco) */
+function certAvisarClientes(){var mud=false;myClients().filter(cliAtivo).forEach(function(c){var ce=c.cert;if(!ce||!ce.validade)return;var d=diasAte(ce.validade);ce.avisos=ce.avisos||{};
+  [30,15,7,0].forEach(function(m){var k=ce.validade+'|'+m;if(d<=m&&d>=(m===0?-30:m-14)&&!ce.avisos[k]){ce.avisos[k]=NX.today();mud=true;
+    NX.notify(db,c.id,'licenca',d<0?'Seu certificado digital venceu':'Seu certificado digital vence '+(d===0?'hoje':'em '+d+' dia(s)'),'Validade: '+NX.fdate(ce.validade)+'. Sem certificado válido não dá para emitir nota fiscal nem acessar alguns serviços. Fale com a RQ para renovar.','#/config');}});});
+  if(mud)persist();}
+var _shCM=shell;shell=function(active,html){_shCM(active,html);try{
+  var L=certMon(),urg=L.filter(function(x){return x.d<=30;}),a=root.querySelector('.side a.nav[href="#/certificados"]');
+  if(a&&urg.length&&!a.querySelector('.cnt'))a.insertAdjacentHTML('beforeend',' <span class="cnt" style="background:#B42318;color:#fff;border-radius:99px;padding:0 7px;font-size:11px;margin-left:6px">'+urg.length+'</span>');
+  if(!S.certAv){S.certAv=1;try{certAvisarClientes();}catch(x){}}
+  if(active==='painel'&&L.filter(function(x){return x.d<=60;}).length&&!document.getElementById('cmbox')){var ph=root.querySelector('.main .page-h');if(ph){var l60=L.filter(function(x){return x.d<=60;});
+    ph.insertAdjacentHTML('afterend','<section class="card" id="cmbox" style="margin-bottom:18px;border-left:5px solid var(--bad)"><div class="row between" style="margin-bottom:6px"><h2 style="margin:0">Certificados digitais vencendo</h2><a class="btn b-text" href="#/certificados" onclick="CDF.tab=\'renov\'">Ver renovações</a></div>'+l60.slice(0,8).map(function(x){return '<div class="list-item"><div><b>'+e(x.nome)+'</b><small>'+e(x.tipo)+' · validade '+NX.fdate(x.val)+'</small></div><span class="tag '+(x.d<0?'bad':x.d<=30?'warn':'info')+'">'+(x.d<0?'vencido há '+(-x.d)+'d':x.d===0?'vence hoje':'vence em '+x.d+'d')+'</span></div>';}).join('')+(l60.length>8?'<p class="help">+ '+(l60.length-8)+' outro(s)</p>':'')+'</section>');}}
+  var k='rq_cm_'+NX.today()+'_'+(S.user&&S.user.id),v7=L.filter(function(x){return x.d<=7;});if(v7.length&&!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');setTimeout(function(){NX.toast('⚠ '+v7.length+' certificado(s) digital(is) vencido(s) ou vencendo em até 7 dias. Veja em Certificados digitais › Renovações.');},1600);}
+}catch(x){}};
+
 
 
 /* avisos no painel: aniversários e CNDs */
