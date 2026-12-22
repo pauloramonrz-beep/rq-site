@@ -27,7 +27,8 @@
 <script src="/assets/auth.js?v=202612222310"></script>
 <script src="/assets/sync.js?v=202612221430"></script>
 <script src="/assets/blog.js?v=202612222310"></script>
-<script src="/assets/rq-consult.js?v=202612222310"></script>
+<script src="/assets/rq-consult.js?v=202612221500"></script>
+<script src="/assets/rq-demo.js?v=202612221500"></script>
 <script src="/assets/explorer.js?v=202612222310"></script>
 <script src="/assets/analise.js?v=202612222310"></script>
 <script src="/assets/relatorios.js?v=202612222310"></script>
@@ -469,12 +470,13 @@ function escolherEmpresa(u){root.innerHTML='<div class="login"><div class="box">
 /* ---------- RQ: Consultoria (seu contador, números, Simples, reuniões, estudos, recomendações) ---------- */
 function consultoria(){if(RQC.seed(db))persist();var c=me(),C=RQC.de(db,c.id),T=c.trib||{},q=RQC.consultor(db,c.id);S.ct=S.ct||{t:'numeros',comp:''};
   var recs=RQC.recsAuto(db,c).length+C.recs.filter(function(r){return r.status==='nova';}).length,acoes=(db.meetings||[]).filter(function(m){return m.cliente===c.id&&m.ata&&m.ata.status==='final'&&m.ata.publicada!==false;}).reduce(function(a,m){return a+(m.ata.pendencias||[]).filter(function(p){return p.resp==='cliente'&&!p.feito;}).length;},0);
-  var tabs=[['numeros','Minha empresa em números'],T.regime==='SN'&&['simples','Monitor do Simples'],['atas','Reuniões e plano de ação'],['estudos','Estudos'],['recs','Recomendações'+(recs?' ('+recs+')':'')]].filter(Boolean);
+  var tabs=[['numeros','Minha empresa em números'],Object.keys(C.demo||{}).length&&['analise','Balanço e resultado'],T.regime==='SN'&&['simples','Monitor do Simples'],['atas','Reuniões e plano de ação'],['estudos','Estudos'],['recs','Recomendações'+(recs?' ('+recs+')':'')]].filter(Boolean);
   shell('consultoria',head('Consultoria','Acompanhamento da sua empresa com a RQ.')+
    '<section class="card" style="background:#153157;color:#fff;border-color:#153157"><div class="row between"><div><small style="color:#FFB487;font-weight:700;letter-spacing:.1em">SEU CONTADOR</small><h2 style="color:#fff;margin:4px 0">'+e(q?q.nome:'Equipe RQ')+'</h2><small style="color:#C3D1E4">'+e(q&&q.cargo||'')+(q&&q.email?' · '+e(q.email):'')+'</small>'+(acoes?'<p style="color:#FFB487;margin:8px 0 0">Você tem '+acoes+' ação(ões) pendente(s) do plano de ação.</p>':'')+'</div><button class="btn b-line" id="pedr" style="background:#fff">Pedir reunião</button></div></section>'+
    '<div class="tabs" role="tablist">'+tabs.map(function(t){return '<button role="tab" data-t="'+t[0]+'" aria-selected="'+(S.ct.t===t[0])+'">'+t[1]+'</button>';}).join('')+'</div><div id="ctbox"></div>');
   var box=document.getElementById('ctbox');
   if(S.ct.t==='numeros'){box.innerHTML=RQC.numerosHTML(db,c.id,S.ct.comp);var sc=box.querySelector('[data-ncomp]');if(sc)sc.onchange=function(){S.ct.comp=sc.value;consultoria();};}
+  if(S.ct.t==='analise'){box.innerHTML=RQD.html(db,c.id,S.ct.dcomp,false);RQD.bind(box,db,c,function(k){S.ct.dcomp=k;consultoria();});}
   if(S.ct.t==='simples')box.innerHTML=RQC.simplesHTML(db,c);
   if(S.ct.t==='atas'){box.innerHTML=RQC.atasHTML(db,c.id,true);RQC.bindAcoes(box,db,persist,consultoria,meU()?meU().nome:'Cliente');}
   if(S.ct.t==='estudos')box.innerHTML=C.estudos.slice().reverse().map(function(x){return RQC.estudoHTML(db,x);}).join('')+(C.estudos.length?'<p class="help">Valores estimados pela RQ com base nos números da empresa; servem para orientar a decisão.</p>':'<p class="empty">Nenhum estudo publicado ainda. Peça um planejamento tributário ao seu contador.</p>');

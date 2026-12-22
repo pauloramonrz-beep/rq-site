@@ -119,11 +119,11 @@
     root.querySelectorAll('[data-acao]').forEach(function (cb) { cb.onchange = function () { var p = cb.getAttribute('data-acao').split('|'), m = db.meetings.filter(function (x) { return x.id === p[0]; })[0], a = m.ata.pendencias[+p[1]]; a.feito = cb.checked; a.feitoEm = new Date().toISOString(); a.feitoPor = quem || ''; persist(); rerender(); }; });
   };
 
-  R.recsHTML = function (db, cl, souCliente) {
+  R.recsHTML = function (db, cl, souCliente, podeExcluir) {
     var C = R.de(db, cl.id), l = R.recsAuto(db, cl).concat(C.recs.filter(function (r) { return r.status !== 'arquivada'; }).sort(function (a, b) { return a.em < b.em ? 1 : -1; }));
     if (!l.length) return '<p class="empty">Nenhuma recomendação no momento.</p>';
     return l.map(function (r) { var P = R.PRIO[r.prioridade || 'baixa'] || R.PRIO.baixa, au = (db.staff || []).filter(function (s) { return s.id === r.autor; })[0];
       return '<section class="card" style="border-left:4px solid ' + (P[0] === 'bad' ? 'var(--bad)' : P[0] === 'warn' ? '#FC8036' : 'var(--blue)') + '"><div class="row between"><h2 style="margin:0">' + e(r.titulo) + '</h2><span class="tag ' + P[0] + '">' + P[1] + '</span></div><p>' + e(r.texto) + '</p><div class="row between"><small class="help">' + (r.auto ? 'Alerta automático' : e(au ? au.nome : '') + ' · ' + fd(r.em)) + '</small>' +
-        (r.auto ? '' : souCliente ? '<div class="row">' + (r.status === 'nova' ? '<button class="btn b-line" data-rok="' + r.id + '">Entendi</button>' : '<span class="tag ok">Lida</span>') + '<button class="btn b-blue" data-rconv="' + r.id + '">Quero conversar</button></div>' : '<span class="tag ' + (r.status === 'nova' ? 'warn' : 'ok') + '">' + (r.status === 'nova' ? 'Não lida pelo cliente' : 'Lida pelo cliente') + '</span>') + '</div></section>'; }).join('');
+        (r.auto ? '' : souCliente ? '<div class="row">' + (r.status === 'nova' ? '<button class="btn b-line" data-rok="' + r.id + '">Entendi</button>' : '<span class="tag ok">Lida</span>') + '<button class="btn b-blue" data-rconv="' + r.id + '">Quero conversar</button></div>' : '<div class="row" style="gap:8px"><span class="tag ' + (r.status === 'nova' ? 'warn' : 'ok') + '">' + (r.status === 'nova' ? 'Não lida pelo cliente' : 'Lida pelo cliente') + '</span>' + (podeExcluir ? '<button class="btn b-line" data-delrec="' + r.id + '">Excluir</button>' : '') + '</div>') + '</div></section>'; }).join('');
   };
 })();
