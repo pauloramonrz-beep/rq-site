@@ -1276,7 +1276,7 @@ function carteiraHTML(T){var bloco=function(tit,o,L){if(!o)return '';var ks=Obje
   var h=bloco('Serviços contratados',T.servicos,{fiscal:'Área fiscal',contabil:'Contabilidade',folha:'Folha',contDigital:'Contabilidade digital',bpo:'BPO financeiro',onvio:'Onvio',balanco:'Balanço',obs:'Particularidades / obs.'})+
     bloco('Certidões (CND)',T.cnd,{geral:'Situação geral',relatorio:'Relatório de situação fiscal',receita:'Receita Federal',sefaz:'SEFAZ/AM',prefeitura:'Prefeitura',trabalhista:'Trabalhista',falencia:'Falência e concordata',fgts:'FGTS'})+
     bloco('Documentação do cliente',T.documentos)+bloco('Onboarding',T.onboarding);
-  var top=[T.segmento?'Segmento: '+e(T.segmento):'',T.honorario?'Honorário: '+NX.brl(T.honorario)+(T.vencDia?' · vence dia '+T.vencDia:''):''].filter(Boolean).join(' · ');
+  var top=[T.segmento?'Segmento: '+e(T.segmento):'',T.honorario&&navAllowed('financeiro')?'Honorário: '+NX.brl(T.honorario)+(T.vencDia?' · vence dia '+T.vencDia:''):''].filter(Boolean).join(' · ');
   return (h||top)?'<section class="card"><h2>Controle da carteira</h2>'+(top?'<p class="help" style="margin:0">'+top+'</p>':'')+h+'</section>':'';}
 function rFicha(c,el){var T=c.trib||{},I=c.inscricoes||{};
   el.innerHTML='<section class="card"><form id="rff" class="grid"><label>Razão social<input name="rs" value="'+e(c.razao_social)+'" required></label><label>Nome fantasia<input name="nf" value="'+e(c.fantasia||'')+'"></label><label>CNPJ / CPF<input name="doc" value="'+fmtCnpj(c.documento)+'" required></label><label>Código IBGE do município<input name="ibge" value="'+e(c.municipio_ibge||'')+'"></label>'+
