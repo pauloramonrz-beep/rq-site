@@ -23,3 +23,19 @@ create or replace function equipe_ve_empresa(e uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select eh_equipe()
 $$;
+
+-- Honorários (contratos e faturas): só quem tem acesso ao Financeiro da RQ (admin, gestor ou acesso adicional 'contratos').
+-- O cliente continua vendo os próprios contratos e faturas no portal.
+create or replace function ve_financeiro() returns boolean
+language sql stable security definer set search_path = public as $$
+  select eh_equipe() and (nivel_eq() in ('admin','gestor') or tem_extra('contratos'))
+$$;
+grant execute on function ve_financeiro() to authenticated;
+drop policy if exists ct_sel on contratos;
+create policy ct_sel on contratos for select using ((equipe_ve_empresa(empresa_id) and ve_financeiro()) or (nivel_cli(empresa_id) is not null and status <> 'rascunho'));
+drop policy if exists ct_eq on contratos;
+create policy ct_eq on contratos for all using (equipe_ve_empresa(empresa_id) and ve_financeiro()) with check (equipe_ve_empresa(empresa_id) and ve_financeiro());
+drop policy if exists ft_sel on faturas;
+create policy ft_sel on faturas for select using ((equipe_ve_empresa(empresa_id) and ve_financeiro()) or nivel_cli(empresa_id) in ('titular','financeiro'));
+drop policy if exists ft_eq on faturas;
+create policy ft_eq on faturas for all using (equipe_ve_empresa(empresa_id) and ve_financeiro()) with check (equipe_ve_empresa(empresa_id) and ve_financeiro());
