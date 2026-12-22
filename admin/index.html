@@ -33,7 +33,7 @@
 <script src="/assets/rq-demo.js?v=202612221500"></script>
 <script src="/assets/analise.js?v=202612222310"></script>
 <script src="/assets/relatorios.js?v=202612222310"></script>
-<script src="/assets/nfse.js?v=202612222310"></script>
+<script src="/assets/nfse.js?v=202612221530"></script>
 <script src="/assets/clicksign.js?v=202612222310"></script>
 <script>
 (function(){
@@ -2317,6 +2317,10 @@ function nfAcaoEq(ac,n){if(!n)return;var pend=n.status==='pendente'||n.status===
   if(ac==='descartar'){if(!confirm('Descartar esta tentativa? Ela continua registrada no histórico.'))return;n.status='descartada';n.tent.push({em:new Date().toISOString(),por:S.user.nome,tipo:'descartada',msg:'Tentativa descartada',erros:[]});logEq('Descartou tentativa de NFS-e',NX.brl(n.valor)+' — '+n.tom.nome,null);persist();EX.notas();return;}
   if(ac==='reenviar'){if(!confirm((pend?'Reenviar com o mesmo número de DPS ('+n.dps.nDPS+')':'Enviar de novo')+' a nota de '+NX.brl(n.valor)+' para '+n.tom.nome+'?'))return;nfEnviarEq(n,pend);return;}
   if(ac==='consultar'){if(!n.idDPS){NX.toast('Esta tentativa não tem número de DPS para consultar.');return;}NX.toast('Consultando a Receita…');
+    if(n.status==='rejeitada'){var base=String(n.idDPS).slice(0,30),n0=+n.nDPS||1,ids=[0,1,2,3,4].map(function(k){return base+String(n0+k).padStart(15,'0');}),i=0;
+      var tenta=function(){if(i>=ids.length){NXN.janela('A Receita não tem esta nota','<p>Não encontrei nota emitida a partir desta tentativa nem dos reenvios seguintes. Use “Tentar de novo” ou “Corrigir”.</p>',[]);return;}var id=ids[i++];
+        NXN.consultarDps(n.cliente,n.amb,id).then(function(r){if(!r.encontrada)return tenta();n.nDPS=+id.slice(30);n.dps.nDPS=n.nDPS;r.idDPS=id;r.nDPS=n.nDPS;nfAutorizarEq(n,r);persist();EX.notas();NX.toast('Encontrei a nota na Receita: nº '+n.num+'.');}).catch(function(x){NX.toast('Não consegui consultar: '+x.message);});};
+      tenta();return;}
     NXN.consultarDps(n.cliente,n.amb,n.idDPS).then(function(r){if(r.encontrada){nfAutorizarEq(n,r);persist();EX.notas();NX.toast('A Receita gerou a nota: nº '+n.num+'.');return;}
       NXN.janela('A Receita não tem esta nota','<p>A consulta confirmou que essa DPS não virou nota. Pode reenviar com segurança.</p>',[{t:'Reenviar agora',fn:function(){nfEnviarEq(n,true);}}]);})
     .catch(function(x){NXN.janela('Não consegui consultar agora','<p>'+e(x.message)+'</p><p class="help">Tente de novo em alguns minutos — a tentativa continua registrada.</p>',[],'var(--warn)');});return;}

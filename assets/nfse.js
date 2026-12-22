@@ -67,7 +67,7 @@
   };
   N.acoes = function (n, attr) {
     attr = attr || 'data-nt';
-    if (n.status === 'rejeitada') return '<button class="btn b-text" ' + attr + '="ver|' + n.id + '">Ver erros</button><button class="btn b-text" ' + attr + '="corrigir|' + n.id + '">Corrigir</button><button class="btn b-text" ' + attr + '="reenviar|' + n.id + '">Tentar de novo</button><button class="btn b-text" ' + attr + '="descartar|' + n.id + '" style="color:var(--muted)">Descartar</button>';
+    if (n.status === 'rejeitada') return '<button class="btn b-text" ' + attr + '="ver|' + n.id + '">Ver erros</button><button class="btn b-text" ' + attr + '="corrigir|' + n.id + '">Corrigir</button><button class="btn b-text" ' + attr + '="reenviar|' + n.id + '">Tentar de novo</button><button class="btn b-text" ' + attr + '="consultar|' + n.id + '">Já emitiu? Consultar na Receita</button><button class="btn b-text" ' + attr + '="descartar|' + n.id + '" style="color:var(--muted)">Descartar</button>';
     if (n.status === 'pendente' || n.status === 'processando') return '<button class="btn b-text" ' + attr + '="ver|' + n.id + '">Detalhes</button><button class="btn b-text" ' + attr + '="consultar|' + n.id + '">Consultar na Receita</button><button class="btn b-text" ' + attr + '="reenviar|' + n.id + '">Reenviar</button>';
     if (n.status === 'descartada' || n.status === 'corrigida') return '<button class="btn b-text" ' + attr + '="ver|' + n.id + '">Ver tentativas</button>';
     return '';
