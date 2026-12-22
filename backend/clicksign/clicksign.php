@@ -129,6 +129,15 @@ function pdf_texto(string $titulo, string $texto, string $rodape): string {
   return $out;
 }
 
+/* chave também pode ficar num arquivo de texto puro, fora da pasta pública: ~/rq_clicksign/token.txt */
+if (trim((string) $CFG['clicksign']['token']) === '') {
+  $casa = (function_exists('posix_getpwuid') && function_exists('posix_geteuid')) ? (string) ((posix_getpwuid(posix_geteuid()) ?: [])['dir'] ?? '') : '';
+  if ($casa === '') $casa = dirname(__DIR__, 2);
+  $f = $casa . '/rq_clicksign/token.txt';
+  if (is_file($f)) $CFG['clicksign']['token'] = preg_replace('/[^A-Za-z0-9_-]/', '', (string) file_get_contents($f));
+  if (is_file($casa . '/rq_clicksign/sandbox.txt')) $CFG['clicksign']['ambiente'] = 'sandbox';
+}
+
 /* ---------------- ações ---------------- */
 $acao = $_GET['acao'] ?? '';
 $conf = trim((string) $CFG['clicksign']['token']) !== '';
