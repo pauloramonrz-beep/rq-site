@@ -294,13 +294,16 @@ tr[draggable="true"]{cursor:grab}
 @media(max-width:760px){
   .prh .row{display:flex;flex-wrap:wrap;gap:8px}
   .prh #cprev,.prh #cnext{flex:0 0 48px;padding:0}
-  .prh #gen{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prh #gen{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px;padding:0 8px}
+  .prh .badge-proto{display:none}
+  .main:has(.prh){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   .prh #genprox,.prh a[href="#/agenda"]{display:none}
-  .prh #newt{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:45;border-radius:999px;min-height:52px;padding:0 20px;box-shadow:0 6px 18px rgba(14,26,69,.3)}
+  .prh #newt{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:45;border-radius:999px;min-height:56px;width:56px;padding:0;font-size:0;box-shadow:0 6px 18px rgba(14,26,69,.3)}
   .main .card .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap;padding:10px 12px}
   .prres{gap:10px}
   .prchips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
   .prchip{flex:0 0 auto;min-width:84px;scroll-snap-align:start}
+  .prh #newt::before{content:'+';font-size:30px;line-height:1;font-weight:400}
   .prfbtn{display:flex}
   .prfil{display:none!important}.prfil.on{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
   .prfil label:last-child{grid-column:1/-1}
