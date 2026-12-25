@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#153157">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612251200">
+<link rel="stylesheet" href="/assets/portal.css?v=202612251300">
 <link rel="icon" href="/favicon.ico?v=20261222" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png?v=20261222">
 <link rel="apple-touch-icon" href="/assets/app-180.png?v=20261225">
@@ -919,7 +919,7 @@ function bindFilters(){var P=S.pr,g=function(id){return document.getElementById(
   g('fq').oninput=function(ev){P.q=ev.target.value;clearTimeout(g('fq')._t);g('fq')._t=setTimeout(function(){processos();var x=document.getElementById('fq');x.focus();x.setSelectionRange(x.value.length,x.value.length);},350);};}
 function statusMenu(t,btn){var m=document.createElement('div');m.style.cssText='position:fixed;z-index:200;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(14,26,69,.2);display:flex;flex-direction:column;gap:4px';
   ST.forEach(function(s){var b=document.createElement('button');b.className='pill '+s[2];b.textContent=s[1];b.onclick=function(){var old=t.status;setStatus(t,s[0]);if(old!==s[0])logEq('Status: '+s[1],t.titulo,t.cliente);persist();m.remove();if(location.hash.indexOf('#/agenda')===0)agenda();else processos();};m.appendChild(b);});
-  var r=btn.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+4)+'px';document.body.appendChild(m);
+  var r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-190))+'px';m.style.top=(r.bottom+250>innerHeight?Math.max(8,r.top-210):r.bottom+4)+'px';document.body.appendChild(m);
   setTimeout(function(){document.addEventListener('click',function h(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',h);}});},0);}
 /* ---------- CONTROLE DE TEMPO por demanda/obrigação ---------- */
 function tMinReg(t){return (t.tempos||[]).reduce(function(a,x){return a+(+x.min||0);},0);}
@@ -1710,6 +1710,25 @@ var _row=rowHTML;rowHTML=function(t,byObr){var h=_row(t,byObr),tp=db.procT&&db.p
   if(rq){var tmp=document.createElement('tbody');tmp.innerHTML=h;var td=tmp.querySelectorAll('td')[6];if(td){td.innerHTML=rq.map(function(x){var id=(t.docs||{})[x.nome],d=id&&db.files.filter(function(f){return f.id===id&&!f.deleted;})[0];return d?'<button class="btn b-text" data-doc="'+d.id+'" style="padding:0;display:block;text-align:left">✓ '+e(x.nome)+'</button>':'<span style="display:block;color:var(--muted)">○ falta '+e(x.nome)+'</span>';}).join('');}h=tmp.innerHTML;}if(!can('statusAll'))return h;
   return h.replace('<td>'+av(t.resp)+'</td>','<td>'+respSel('data-rs',t.id,t.resp,'Responsável por '+t.titulo)+'</td>');};
 var _procs=processos;processos=function(){revalidarDAS();return _procs.apply(this,arguments);};
+/* ---------- Processos: resumo clicável, filtros recolhíveis e cartões no celular ---------- */
+function prResumo(){var P=S.pr,st=P.st;P.st='';var l=filtered();P.st=st;var n=l.length,ok=l.filter(function(t){return t.status==='ok';}).length,lt=l.filter(late).length,hj=NX.today(),d7=(function(){var x=new Date();x.setDate(x.getDate()+7);return x.toISOString().slice(0,10);})(),pr7=l.filter(function(t){return t.status!=='ok'&&t.venc&&t.venc>=hj&&t.venc<=d7;}).length,pct=n?Math.round(ok/n*100):0;
+  var chip=function(v,lab,q,cor){return '<button type="button" class="prchip'+(P.st===v?' on':'')+'" data-prst="'+v+'"'+(cor?' style="--c:'+cor+'"':'')+'><b>'+q+'</b><span>'+lab+'</span></button>';};
+  return '<div class="prres"><div class="prprog"><div><b>'+pct+'%</b> concluído <span>'+ok+' de '+n+' demandas · '+NX.fcomp(P.comp)+'</span></div><div class="bar-track" style="height:10px"><i style="width:'+pct+'%;background:#00A36C"></i></div>'+(pr7?'<small>'+pr7+' vencem nos próximos 7 dias</small>':'')+'</div>'+
+    '<div class="prchips">'+chip('','Todas',n)+chip('late','Atrasadas',lt,lt?'#B42318':'')+ST.map(function(x){return chip(x[0],x[1],l.filter(function(t){return t.status===x[0];}).length,{nao:'#8D97B5',and:'#153157',agu:'#7B3FE4',ok:'#00A36C'}[x[0]]);}).join('')+
+    '<button type="button" class="prchip'+(P.resp===S.user.id?' on':'')+'" data-prme="1"><b>👤</b><span>Só as minhas</span></button></div></div>';}
+function prMelhorar(el){var P=S.pr;if(!el)return;var fil=el.querySelector('.row');
+  if(fil&&!el.querySelector('.prres')){var at=[P.resp,P.setor,P.q].filter(Boolean).length+(P.st?1:0);fil.classList.add('prfil');if(S.prFil)fil.classList.add('on');
+    var w=document.createElement('div');w.innerHTML=prResumo()+'<button type="button" class="btn b-line prfbtn">'+(S.prFil?'Esconder filtros':'Filtros e agrupamento')+(at?' ('+at+')':'')+'</button>';
+    while(w.firstChild)el.insertBefore(w.firstChild,fil);
+    el.querySelector('.prfbtn').onclick=function(ev){ev.stopPropagation();S.prFil=!S.prFil;fil.classList.toggle('on',S.prFil);this.textContent=(S.prFil?'Esconder filtros':'Filtros e agrupamento')+(at?' ('+at+')':'');};
+    el.querySelectorAll('[data-prst]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();P.st=b.getAttribute('data-prst');processos();};});
+    var me=el.querySelector('[data-prme]');if(me)me.onclick=function(ev){ev.stopPropagation();P.resp=P.resp===S.user.id?'':S.user.id;processos();};}
+  el.querySelectorAll('.grp table').forEach(function(tb){var th=[].map.call(tb.querySelectorAll('thead th'),function(x){return x.textContent.trim();});tb.classList.add('prtb');
+    tb.querySelectorAll('tbody tr').forEach(function(tr){[].forEach.call(tr.children,function(td,i){if(th[i])td.setAttribute('data-label',th[i]);});});});}
+var _pTab=pTabela;pTabela=function(el){_pTab(el);prMelhorar(el);};
+var _pKan=pKanban;pKanban=function(el){_pKan(el);prMelhorar(el);};
+var _procs2=processos;processos=function(){var r=_procs2.apply(this,arguments);var ph=document.querySelector('.main .page-h');if(ph)ph.classList.add('prh');return r;};
+
 var _pt=pTabela;pTabela=function(el){_pt(el);var P=S.pr;
   el.querySelectorAll('[data-sx]').forEach(function(b){b.onclick=function(){P.setor=b.getAttribute('data-sx');processos();};});
   if(!can('statusAll'))return;
