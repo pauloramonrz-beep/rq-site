@@ -7,7 +7,7 @@
   var deferred=null;
   function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function fechar(app){(app||document.querySelector('.app'))&&(app||document.querySelector('.app')).classList.remove('mopen');document.documentElement.classList.remove('mlock');}
-  function titulo(){var h=document.querySelector('.main .page-h h1');return h?h.textContent.trim():(EQ?'Painel da equipe':'Portal do cliente');}
+  function titulo(){var a=document.querySelector('.side a.nav[aria-current="page"] .lbl')||document.querySelector('.side a.nav[aria-current="page"]');if(a)return a.textContent.replace(/\d+$/,'').trim();var h=document.querySelector('.main .page-h h1');return h?h.textContent.trim():(EQ?'Painel da equipe':'Portal do cliente');}
   function montar(app){
     if(app.getAttribute('data-m'))return;app.setAttribute('data-m','1');
     var top=document.createElement('header');top.className='mtop';
