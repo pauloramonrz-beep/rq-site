@@ -264,7 +264,7 @@ tr[draggable="true"]{cursor:grab}
   .card h2{font-size:17px}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
   .kpi{padding:14px}
-  .kpi strong{font-size:21px;word-break:break-word}
+  .kpi strong{font-size:19px;word-break:normal;overflow-wrap:break-word}
   .cols>*{flex-basis:100%}
   .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
   input,select,textarea{font-size:16px}
