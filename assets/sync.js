@@ -55,6 +55,9 @@ NXS.carregarEquipe=function(){NXS.modo='equipe';NX.realMode=true;
     var cu={};(R[9].data||[]).forEach(function(x){if(!x.perfis)return;var u=cu[x.usuario_id]=cu[x.usuario_id]||{id:x.usuario_id,nome:x.perfis.nome,email:x.perfis.email,nivel:x.nivel,empresas:[],aceite:x.perfis.aceite_em?{v:x.perfis.aceite_versao,em:x.perfis.aceite_em,marketing:x.perfis.marketing}:null,real:true};u.empresas.push(x.empresa_id);});db.cusers=Object.keys(cu).map(function(k){return cu[k];});
     db.acessos=((R[10]&&R[10].data)||[]).slice().reverse().map(function(a){return {tipo:a.tipo==='equipe'?'equipe':'cliente',quem:a.nome,nivel:a.nivel,acao:a.acao,alvo:a.alvo||'',cliente:a.empresa,em:a.em,ip:a.ip};});
     marcar(db);NXS.fotografar(db);Object.keys(NXS.snap.clients||{}).forEach(function(id){NXS.snap.clients[id]='~';});return db;});};
+NXS.dbDeTV=function(d){var db={};Object.keys(d.estado||{}).forEach(function(k){db[k]=d.estado[k];});
+  db.clients=(d.empresas||[]).filter(function(e){return !e.interno&&e.ativo!==false;}).map(cliFromRow);db.staff=(d.staff||[]).filter(function(p){return p.ativo;}).map(staffFromRow);
+  ['files','office','messages','notifs','notas','lgpd','incidentes','folders','cusers','acessos'].forEach(function(k){db[k]=[];});marcar(db);return db;};
 NXS.carregarCliente=function(perfil,emps,atual){NXS.modo='cliente';NXS.empresa=atual.id;NX.realMode=true;
   var id=atual.id,q=function(t,o){return sb().from(t).select('*').eq('empresa_id',id).order(o,{ascending:true}).limit(5000);};
   return Promise.all([sb().from('empresas').select('*').in('id',emps.map(function(e){return e.id;})),q('documentos','enviado_em'),q('mensagens','em'),q('notificacoes','em'),q('nfse','emitida_em'),sb().from('lgpd_solicitacoes').select('*').eq('usuario_id',perfil.id),sb().from('financeiro').select('*').eq('empresa_id',id).maybeSingle()]).then(function(R){

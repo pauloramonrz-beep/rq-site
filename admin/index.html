@@ -30,7 +30,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/assets/store.js?v=202612260000"></script>
 <script src="/assets/auth.js?v=202612222310"></script>
-<script src="/assets/sync.js?v=202612221430"></script>
+<script src="/assets/sync.js?v=202612261100"></script>
 <script src="/assets/explorer.js?v=202612222310"></script>
 <script src="/assets/fin-export.js?v=202612222310"></script>
 <script src="/assets/blog.js?v=202612222310"></script>
@@ -48,14 +48,14 @@ var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
 try{S.user=JSON.parse(sessionStorage.getItem('nx_staff')||'null');}catch(x){}if(S.user&&!S.user.real&&!/[?&]demo=1/.test(location.search)&&window.NXA&&NXA.ok)S.user=null;if(S.user&&S.user.real){NX.realMode=true;NX.useKey('rqs_real_'+S.user.id);}
 if(S.user&&S.user.real&&window.NXA&&NXA.ok)NXA.sb.auth.getSession().then(function(r){if(!(r.data&&r.data.session)){S.user=null;try{sessionStorage.removeItem('nx_staff');}catch(x){}render();}});
 var root=document.getElementById('root');
-function persist(){try{autoNotify();}catch(x){}return NX.save(db);}
+function persist(){if(window.TVDEV)return;try{autoNotify();}catch(x){}return NX.save(db);}
 function cli(id){return db.clients.filter(function(c){return c.id===id;})[0];}
 function unread(cid){return db.messages.filter(function(m){return m.de==='cliente'&&!m.lida&&(!cid||m.cliente===cid);}).length;}
 function newDocs(cid){return db.files.filter(function(f){return !f.deleted&&f.de==='cliente'&&!f.visto&&(!cid||f.cliente===cid);}).length;}
 function route(){return (location.hash.replace('#/','')||'painel').split('/');}
 
 /* ---------- LOGIN (real, Supabase) ---------- */
-var DEMO=/[?&]demo=1/.test(location.search);
+var DEMO=/[?&]demo=1/.test(location.search);var TVDEV=/[?&]tv=1/.test(location.search);window.TVDEV=TVDEV;
 function loginBox(inner){root.innerHTML='<div class="login"><div class="box" style="max-width:440px"><a class="logo" href="/"><img src="/assets/logo-rq.png?v=20261222" alt="RQ Contabilidade Empresarial" style="height:58px;display:block"></a>'+inner+'</div></div>';}
 /* ---------- verificação em duas etapas (TOTP) obrigatória para a equipe ---------- */
 function mfaGate(p,next){var M=NXA.sb.auth.mfa;if(!M||!M.getAuthenticatorAssuranceLevel){next(p);return;}
@@ -1144,7 +1144,7 @@ function oblDialog(cid){openDlg('<h2>Nova obrigação'+(cid==='*'?' geral':'')+'
   document.getElementById('rec').onchange=function(ev){var r=ev.target.value==='1';document.getElementById('ldia').style.display=r?'':'none';document.getElementById('ldata').style.display=r?'none':'';};}
 
 /* ---------- NÍVEIS DE ACESSO (equipe) + USUÁRIOS + REGISTRO DE ACESSOS ---------- */
-function meStaff(){return staffBy(S.user&&S.user.id)||db.staff[0];}
+function meStaff(){if(window.TVDEV)return {id:'tv',nome:'TV',nivel:'gestor',extras:['todos_clientes'],setores:[]};return staffBy(S.user&&S.user.id)||db.staff[0];}
 function lvl(){return meStaff().nivel||'admin';}
 var PERM={admin:{docs:1,processos:1,comunic:1,clientesEdit:1,baixa:1,excluir:1,status:1,statusAll:1,catalogo:1,usuarios:1,acessos:1,ind:1,gerar:1,obrig:1},
   gestor:{docs:1,processos:1,comunic:1,clientesEdit:1,baixa:1,excluir:1,status:1,statusAll:1,ind:1,gerar:1,obrig:1},
@@ -1226,7 +1226,7 @@ function seedFicha(){if(db.fichaV)return;db.fichaV=1;var c=db.clients[0],d=funct
   var c2=db.clients[1];if(c2)c2.trib=c2.trib||{regime:'MEI',anexo:'III',fatorR:false,rbt12:0,folha12:0,iss:0,issRet:false,lc116:'',mun:'Manaus/AM'};
   var c3=db.clients[2];if(c3)c3.trib=c3.trib||{regime:'PF',anexo:'III',fatorR:false,rbt12:0,folha12:0,iss:0,lc116:'04.01',mun:'Manaus/AM'};persist();}
 document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('[data-fic]'))S.tab='dados';},true);
-function render(){if(S.user&&S.user.real&&!NXS.modo){NX.realMode=true;NX.useKey('rqs_real_'+S.user.id);abrirReal();return;}db=NX.load();if(NX.ensureUsers(db))persist();if(purgeLixeira())persist();seedFicha();if(!S.user){login();return;}if(!staffBy(S.user.id)){S.user=null;login();return;}var r=route();if(window.EXTRA&&EXTRA[r[0]]&&navAllowed(r[0])){EXTRA[r[0]](r[1]);return;}if(r[0]==='reais'){location.hash='#/clientes'+(r[1]?'/'+r[1]:'');return;}if(!navAllowed(r[0]||'painel')&&r[0]){location.hash='#/painel';return;}
+function render(){if(window.TVDEV){tvDev();return;}if(S.user&&S.user.real&&!NXS.modo){NX.realMode=true;NX.useKey('rqs_real_'+S.user.id);abrirReal();return;}db=NX.load();if(NX.ensureUsers(db))persist();if(purgeLixeira())persist();seedFicha();if(!S.user){login();return;}if(!staffBy(S.user.id)){S.user=null;login();return;}var r=route();if(window.EXTRA&&EXTRA[r[0]]&&navAllowed(r[0])){EXTRA[r[0]](r[1]);return;}if(r[0]==='reais'){location.hash='#/clientes'+(r[1]?'/'+r[1]:'');return;}if(!navAllowed(r[0]||'painel')&&r[0]){location.hash='#/painel';return;}
   if(r[0]==='usuarios'){usuarios();return;}if(r[0]==='contabil'){contabil();return;}if(r[0]==='lote'){lote();return;}if(r[0]==='lgpd'){lgpd();return;}if(r[0]==='reais'){reais(r[1]);return;}if(r[0]==='notificacoes'){notificacoes();return;}if(r[0]==='acessos'){acessos();return;}
   if(r[0]==='clientes')clientes(r[1]);else if(r[0]==='mensagens')mensagens();else if(r[0]==='obrigacoes')obrigacoes();else if(r[0]==='agenda')agenda();else if(r[0]==='documentos')documentos();else if(r[0]==='processos')processos();else if(r[0]==='comunicacoes')comunicacoes();else painel();}
 window.addEventListener('hashchange',render);
@@ -2819,6 +2819,45 @@ EX.tv=function(){tvStop();var D=tvDados(),N=4;var NOMES=['Visão geral','Obriga�
     if(k==='ArrowRight'){go(TV.pg+1);}else if(k==='ArrowLeft'){go(TV.pg-1);}else if(k==='f'||k==='F'){document.getElementById('tvfs').click();}else if(k==='n'||k==='N'){document.getElementById('tvanon').click();}});}
 };
 NAVOK.tv=1;
+/* ---------- Link da TV: a TV mostra o Modo TV sem login, pareada por código ---------- */
+var TVD={db:null,poll:null,nome:''};
+function tvTok(){var t=null;try{t=localStorage.getItem('rq_tv_token');}catch(_){}if(!t){var a=new Uint8Array(24);crypto.getRandomValues(a);t=[].map.call(a,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');try{localStorage.setItem('rq_tv_token',t);}catch(_){}}return t;}
+function tvTela(html){root.innerHTML='<style>'+TV_CSS+'.tvp{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;min-height:100vh;padding:40px;box-sizing:border-box}.tvp h1{font-size:clamp(28px,3.4vw,48px);margin:0;color:#fff}.tvp p{font-size:clamp(16px,1.6vw,24px);color:#B8C4D8;margin:0;max-width:900px;line-height:1.5}.tvp b{color:#fff}.tvcode{font:700 clamp(64px,11vw,160px)/1 Inter,system-ui,sans-serif;letter-spacing:.12em;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:24px 40px;font-variant-numeric:tabular-nums}.tvp ol{text-align:left;font-size:clamp(16px,1.5vw,22px);color:#C9D3E3;line-height:1.7;margin:0}</style><div class="tv tvp"><img src="/assets/logo-rq-branco.png?v=20261222b" alt="RQ Contabilidade" style="height:56px">'+html+'</div>';}
+function tvErro(m){tvTela('<h1>Não consegui conectar</h1><p>'+e(m)+'</p><p>Tentando de novo em 30 segundos…</p>');setTimeout(function(){location.reload();},30000);}
+function tvDev(){
+  if(TVD.db){db=TVD.db;if(location.hash.indexOf('#/tv')!==0){history.replaceState(null,'','/admin/?tv=1#/tv');}EX.tv();return;}
+  if(!window.NXA||!NXA.ok||!NXA.sb){tvErro('O sistema da RQ não respondeu. Confira a internet da TV.');return;}
+  tvTela('<p>Conectando ao sistema da RQ…</p>');
+  NXA.sb.rpc('tv_dados',{p_token:tvTok()}).then(function(r){
+    if(r.error){tvErro(r.error.message);return;}
+    var d=r.data||{};if(d.status!=='ok'){tvParear();return;}
+    S.user={id:'tv',nome:d.nome||'TV',real:true};TVD.nome=d.nome||'TV';NX.realMode=true;TVD.db=NXS.dbDeTV(d);tvDev();
+  }).catch(function(x){tvErro(String(x&&x.message||x));});}
+function tvParear(){clearTimeout(TVD.poll);
+  NXA.sb.rpc('tv_iniciar',{p_token:tvTok()}).then(function(r){if(r.error){tvErro(r.error.message);return;}var d=r.data||{};if(d.status==='pareada'){location.reload();return;}
+    var cod=String(d.codigo||'').replace(/(\d{3})(\d{3})/,'$1 $2');
+    tvTela('<h1>Conectar esta TV ao Modo TV</h1><div class="tvcode" aria-label="Código de pareamento">'+e(cod)+'</div><ol><li>No celular ou computador, abra o <b>Painel da equipe</b> da RQ.</li><li>Entre em <b>Modo TV</b> e toque em <b>Conectar uma TV</b>.</li><li>Digite este código e dê um nome, por exemplo <b>TV da recepção</b>.</li></ol><p>O código vale por 10 minutos e é trocado sozinho.</p>');
+    var chk=function(){NXA.sb.rpc('tv_iniciar',{p_token:tvTok()}).then(function(x){var q=x.data||{};if(q.status==='pareada'){location.reload();return;}if(q.codigo&&q.codigo!==d.codigo){tvParear();return;}TVD.poll=setTimeout(chk,4000);}).catch(function(){TVD.poll=setTimeout(chk,10000);});};
+    TVD.poll=setTimeout(chk,4000);
+  }).catch(function(x){tvErro(String(x&&x.message||x));});}
+function tvGerenciar(){
+  if(!NXA.sb){NX.toast('Disponível só no sistema real.');return;}
+  var lista=function(){return NXA.sb.from('tv_telas').select('id,nome,pareada_em,ultimo_acesso').not('pareada_em','is',null).is('revogada_em',null).order('pareada_em',{ascending:true});};
+  openDlg('<h2>Conectar uma TV</h2><p class="help">Na TV, abra o navegador e acesse <b>rqcontabilidade.com.br/tv</b>. Vai aparecer um código de 6 dígitos. Digite aqui:</p>'+
+    '<label>Código que aparece na TV<input name="cod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" style="font-size:22px;letter-spacing:.2em;text-align:center"></label>'+
+    '<label>Nome da TV<input name="nome" maxlength="40" placeholder="TV da recepção"></label>'+
+    '<h3 style="font-size:14px;margin:18px 0 6px">TVs conectadas</h3><div id="tvls"><p class="help">Carregando…</p></div><p class="help" style="font-size:12px">A TV só mostra o Modo TV, com os clientes pelo número. Para tirar o acesso, toque em Desconectar.</p>',
+    function(fd){var cod=String(fd.get('cod')||'').replace(/\D/g,'');if(cod.length!==6){NX.toast('Digite os 6 números que aparecem na TV.');return false;}
+      NXA.sb.rpc('tv_parear',{p_codigo:cod,p_nome:String(fd.get('nome')||'').trim()}).then(function(r){if(r.error){NX.toast(r.error.message);return;}if(window.logEq)try{logEq('Conectou uma TV ao Modo TV',String(fd.get('nome')||'TV'));}catch(_){}NX.toast('TV conectada. Em alguns segundos ela mostra o Modo TV.');});});
+  var sb=df.querySelector('button[type=submit]');if(sb)sb.textContent='Conectar';
+  var pinta=function(){lista().then(function(r){var el=document.getElementById('tvls');if(!el)return;if(r.error){el.innerHTML='<p class="help">Não consegui listar: '+e(r.error.message)+'</p>';return;}var L=r.data||[];
+    el.innerHTML=L.length?L.map(function(t){return '<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>'+e(t.nome||'TV')+'</b><span class="help" style="display:block;margin:0">'+(t.ultimo_acesso?'Último acesso '+new Date(t.ultimo_acesso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não acessou')+'</span></div><button type="button" class="btn b-line" data-tvrev="'+e(t.id)+'">Desconectar</button></div>';}).join(''):'<p class="help">Nenhuma TV conectada.</p>';
+    el.querySelectorAll('[data-tvrev]').forEach(function(b){b.onclick=function(){NXA.sb.rpc('tv_revogar',{p_id:b.getAttribute('data-tvrev')}).then(function(x){if(x.error){NX.toast(x.error.message);return;}NX.toast('TV desconectada.');pinta();});};});});};
+  pinta();}
+var _exTv=EX.tv;EX.tv=function(){_exTv.apply(this,arguments);var sai=document.getElementById('tvsai');
+  if(window.TVDEV){if(sai)sai.remove();var sp=document.querySelector('.tv-foot span');if(sp)sp.insertAdjacentHTML('afterbegin',e(TVD.nome)+' · ');return;}
+  if(sai&&(lvl()==='admin'||lvl()==='gestor')){var b=document.createElement('button');b.className='tv-btn';b.id='tvcon';b.textContent='Conectar uma TV';sai.parentNode.insertBefore(b,sai);b.onclick=tvGerenciar;}};
+
 var _shTV=shell;shell=function(active,html){_shTV(active,html);var ref=root.querySelector('.side a.nav[href="#/processos"]')||root.querySelector('.side a.nav');if(!ref||!navAllowed('tv')||root.querySelector('.side a.nav[href="#/tv"]'))return;var a=document.createElement('a');a.className='nav';a.href='#/tv';a.textContent='Modo TV';a.title='Painel para TV com o andamento das obrigações';ref.parentNode.insertBefore(a,ref.nextSibling);if(NX.applySide)NX.applySide();};
 
 var _shTM=shell;shell=function(active,html){_shTM(active,html);try{tFloat();}catch(_){}};
