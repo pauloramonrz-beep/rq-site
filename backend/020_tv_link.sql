@@ -87,7 +87,7 @@ begin
         'dados',(coalesce(e.dados,'{}'::jsonb) - array['email','tel','telefone','endereco','contatos','obs','senhas','acessos','banco','pix','cpf','contrato','contratos','honorario','pastas'])
                 || jsonb_build_object('trib',coalesce(e.dados->'trib','{}'::jsonb) - 'honorario' - 'vencDia')
       )),'[]'::jsonb) from empresas e where coalesce(e.ativo,true)),
-    'estado',(select coalesce(jsonb_object_agg(chave,dados),'{}'::jsonb) from estado where chave in ('tasks','procT','meetings','rqCfg'))
+    'estado',(select coalesce(jsonb_object_agg(chave,dados),'{}'::jsonb) from estado where chave in ('tasks','procT','servicos','meetings','contab','obligations','avisos','catV','procDemo','agendaSeeded','rqcV','rqCfg','revalDAS1','segRev'))
       || jsonb_build_object(
         'crm',jsonb_build_object('leads',tv_sem_contato(cr->'leads'),'certEmis',tv_sem_contato(cr->'certEmis'),'certVendas',tv_sem_contato(cr->'certVendas'),'metas',coalesce(cr->'metas','{}'::jsonb),'acoes',tv_sem_contato(cr->'acoes')),
         'onb',case when jsonb_typeof(ob)='object' then ob || jsonb_build_object('lista',tv_sem_contato(ob->'lista')) else coalesce(ob,'{}'::jsonb) end),
