@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#153157">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612251320">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/portal.css?v=202612260000">
 <link rel="icon" href="/favicon.ico?v=20261222" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png?v=20261222">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261222">
@@ -20,7 +20,7 @@
 <dialog id="pdlg" style="border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 32px)"></dialog>
 <style>#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:10mm}}</style>
 <script src="/assets/store.js"></script>
-<script src="/assets/rq-consult.js?v=202612222310"></script>
+<script src="/assets/rq-consult.js?v=202612260000"></script>
 <script src="/assets/explorer.js"></script>
 <script>
 (function(){
@@ -311,7 +311,7 @@ function config(){if(['titular','financeiro'].indexOf(nivel())<0){shell('config'
 }
 /* sino de notificações */
 function myNotifs(){return (db.notifs||[]).filter(function(n){return n.cliente===S.cid;}).sort(function(a,b){return a.em<b.em?1:-1;});}
-function bellHTML(){var n=myNotifs().filter(function(x){return !x.lida;}).length;return '<button class="btn b-line" id="bell" aria-label="Notificações'+(n?' ('+n+' novas)':'')+'" style="position:relative;min-height:40px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'+(n?'<span style="position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;font:700 11px DM Sans,sans-serif;padding:1px 6px">'+n+'</span>':'')+'</button>';}
+function bellHTML(){var n=myNotifs().filter(function(x){return !x.lida;}).length;return '<button class="btn b-line" id="bell" aria-label="Notificações'+(n?' ('+n+' novas)':'')+'" style="position:relative;min-height:40px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'+(n?'<span style="position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;font:700 11px Inter,system-ui,sans-serif;padding:1px 6px">'+n+'</span>':'')+'</button>';}
 function bindBell(){var b=document.getElementById('bell');if(!b)return;b.onclick=function(ev){ev.stopPropagation();var old=document.getElementById('bellp');if(old){old.remove();return;}var l=myNotifs().slice(0,15),p=document.createElement('div');p.id='bellp';
   p.style.cssText='position:absolute;right:0;top:46px;z-index:60;width:min(380px,90vw);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px rgba(14,26,69,.2);padding:10px;max-height:70vh;overflow:auto';
   p.innerHTML='<div class="row between" style="padding:4px 6px 8px"><b>Notificações</b>'+(l.some(function(x){return !x.lida;})?'<button class="btn b-text" id="lerTudo" style="min-height:30px">Marcar todas como lidas</button>':'')+'</div>'+(l.length?l.map(function(n){return '<a href="'+(n.link||'#/inicio')+'" style="display:block;text-decoration:none;color:var(--ink);padding:10px;border-radius:10px;'+(n.lida?'':'background:var(--infob)')+'"><b style="font-size:14px">'+e(n.titulo)+'</b><small style="display:block;color:var(--muted)">'+e(n.texto)+'</small><small style="display:block;color:var(--muted);font-size:11px;margin-top:2px">'+NX.ftime(n.em)+'</small></a>';}).join(''):'<p class="empty">Nenhuma notificação.</p>');
