@@ -871,7 +871,7 @@ function gerarDemandas(comp,silent){var n=0;
     var vm=nextMonth(comp);db.tasks.push({id:NX.uid(),tipo:'cliente',cliente:c.id,tpl:tp.id,titulo:tp.titulo,setor:tp.setor,comp:comp,meta:dayIn(vm,tp.meta),venc:dayIn(vm,tp.venc),multa:tp.multa,resp:(c.obrigResp&&c.obrigResp[tp.id])||tp.resp,status:'nao',prio:tp.multa?'alta':'media',criado:NX.today(),log:[{em:new Date().toISOString(),ev:'Demanda criada automaticamente',por:'Sistema'}]});n++;});});
   if(!silent){persist();NX.toast(n+' demanda(s) criada(s) para '+NX.fcomp(comp)+'.');}return n;}
 function tlog(t,ev){t.log=t.log||[];t.log.push({em:new Date().toISOString(),ev:ev,por:S.user?S.user.nome:'Sistema'});}
-function setStatus(t,k,why){if(t.status===k)return;t.status=k;if(k==='ok'){t.concluido=NX.today();if(t.rodando&&typeof tParar==='function')tParar(t);}else delete t.concluido;tlog(t,'Status: '+stInfo(k)[1]+(why?' ('+why+')':''));}
+function setStatus(t,k,why){if(t.status===k)return;var ant=t.status;t.status=k;if(t.ctEtapa)try{ctEtapaDaDemanda(t,k,ant);}catch(_){}if(k==='ok'){t.concluido=NX.today();if(t.rodando&&typeof tParar==='function')tParar(t);}else delete t.concluido;tlog(t,'Status: '+stInfo(k)[1]+(why?' ('+why+')':''));}
 /* vínculo com documentos: ao enviar um documento, conclui a demanda correspondente */
 /* competência pelo nome/texto do arquivo (ex.: PGDASD-DECLARACAO-<CNPJ><AAAAMM>001, "PA 10/2026") */
 function compDoArquivo(f){var n=(f.nome||'')+' '+(f.titulo||''),m=n.match(/\d{8}(20\d{2})(0[1-9]|1[0-2])\d{3}(?!\d)/)||n.match(/\d{14}(20\d{2})(0[1-9]|1[0-2])\d{0,3}/);if(m)return m[1]+'-'+m[2];
@@ -918,7 +918,7 @@ function bindFilters(){var P=S.pr,g=function(id){return document.getElementById(
   g('fr').onchange=function(ev){P.resp=ev.target.value;processos();};g('fs').onchange=function(ev){P.setor=ev.target.value;processos();};g('fst').onchange=function(ev){P.st=ev.target.value;processos();};
   g('fq').oninput=function(ev){P.q=ev.target.value;clearTimeout(g('fq')._t);g('fq')._t=setTimeout(function(){processos();var x=document.getElementById('fq');x.focus();x.setSelectionRange(x.value.length,x.value.length);},350);};}
 function statusMenu(t,btn){var m=document.createElement('div');m.style.cssText='position:fixed;z-index:200;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(14,26,69,.2);display:flex;flex-direction:column;gap:4px';
-  ST.forEach(function(s){var b=document.createElement('button');b.className='pill '+s[2];b.textContent=s[1];b.onclick=function(){var old=t.status;setStatus(t,s[0]);if(old!==s[0])logEq('Status: '+s[1],t.titulo,t.cliente);persist();m.remove();if(location.hash.indexOf('#/agenda')===0)agenda();else processos();};m.appendChild(b);});
+  ST.forEach(function(s){var b=document.createElement('button');b.className='pill '+s[2];b.textContent=s[1];b.onclick=function(){var old=t.status;setStatus(t,s[0]);if(old!==s[0])logEq('Status: '+s[1],t.titulo,t.cliente);persist();m.remove();if(location.hash.indexOf('#/agenda')===0)agenda();else if(location.hash.indexOf('#/contabil')===0)contabil();else processos();};m.appendChild(b);});
   var r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-190))+'px';m.style.top=(r.bottom+250>innerHeight?Math.max(8,r.top-210):r.bottom+4)+'px';document.body.appendChild(m);
   setTimeout(function(){document.addEventListener('click',function h(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',h);}});},0);}
 /* ---------- CONTROLE DE TEMPO por demanda/obrigação ---------- */
@@ -3311,11 +3311,61 @@ function contabDirView(){db.rqCfg=db.rqCfg||{};var G=db.rqCfg.contabDir=db.rqCfg
     salvar:function(x){if(!x){G.ref=D.ref;G.atencao=D.atencao;myClients().forEach(ctSync);persist();return;}var c=cli(x.id);if(!c)return;var o={};CAMPOS.forEach(function(k){o[k]=x[k];});c.contabCtl=o;ctSync(c);persist();},
     remover:function(id){var c=cli(id);if(c){delete c.contabCtl;logEq('Tirou cliente do painel contábil',c.nome,c.id);persist();}},
     incluir:function(id,o){var c=cli(id);if(!c)return null;c.contabCtl=o;logEq('Incluiu cliente no painel contábil',c.nome,c.id);persist();return linha(c);}});};
-var CT_TABS=[['mensal','Fechamento mensal'],['bal','Balanço'],['lan','Lançamentos'],['doc','Documentação'],['of','Open Finance']];
+var CT_TABS=[['mensal','Fechamento mensal'],['sem','Demandas da semana'],['bal','Balanço'],['lan','Lançamentos'],['doc','Documentação'],['of','Open Finance']];
 function ctTabs(){var t=S.ctTab||'mensal';return '<div class="tabs" role="tablist" style="margin-bottom:14px">'+CT_TABS.map(function(x){return '<button role="tab" data-ctt="'+x[0]+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function ctTabsBind(){root.querySelectorAll('[data-ctt]').forEach(function(b){b.onclick=function(){S.ctTab=b.getAttribute('data-ctt');contabil();};});}
 EX.contabdir=function(){S.ctTab='bal';location.hash='#/contabil';};
 NAVOK.contabdir=1;
+/* ---------- Controle contábil › Demandas da semana (aparecem no Controle de processos, setor Contábil) ---------- */
+var CTW={ini:null,quem:'todas'};
+var CT_SUG=['Conciliação bancária','Lançamentos contábeis','Integração da folha','Integração fiscal','Conferência do balancete','Revisão e fechamento do mês','Ajustes de balanço','Classificação de extratos','Cobrar extratos e documentos do cliente','Relatório gerencial (DRE e balancete)','Atendimento ao cliente','Depreciação e provisões','Conferência de impostos a recolher'];
+function ctSegunda(d){var x=d?new Date(d+'T12:00:00'):new Date();var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x.toISOString().slice(0,10);}
+function ctMaisDias(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
+function ctEtapaDaDemanda(t,k,ant){if(!t.cliente||!t.comp)return;db.contab=db.contab||{};var M=db.contab[t.cliente]=db.contab[t.cliente]||{},x=M[t.comp]=M[t.comp]||{et:{},obs:'',por:''};x.et=x.et||{};
+  if(k==='ok')x.et[t.ctEtapa]='ok';else if(k==='agu')x.et[t.ctEtapa]='agu';else if(ant==='ok'||ant==='agu')x.et[t.ctEtapa]='pend';x.por=S.user?S.user.nome:'';x.em=NX.today();}
+function ctDemandas(){return (db.tasks||[]).filter(function(t){return t.tipo==='cliente'&&t.setor==='Contábil';});}
+function ctNovaDemanda(pre){pre=pre||{};var me=(meStaff()||{}).id,cs=contabClientes(),todos=db.clients.filter(cliAtivo).sort(function(a,b){return (+a.codigo||1e9)-(+b.codigo||1e9);});
+  var lista=(cs.length?cs:todos);
+  openDlg('<h2>Nova demanda do contábil</h2><p class="help">Ela aparece no <b>Controle de processos</b> (setor Contábil), na competência escolhida.</p>'+
+    '<label>Cliente<select name="cli" required><option value="">Escolha o cliente</option>'+lista.map(function(c){return '<option value="'+c.id+'"'+(pre.cli===c.id?' selected':'')+'>'+e(cliCod(c)+' · '+(c.fantasia||c.nome))+'</option>';}).join('')+(cs.length&&cs.length<todos.length?'<option value="__todos">Outro cliente (lista completa)…</option>':'')+'</select></label>'+
+    '<label>Demanda<input name="tit" list="ctsug" required maxlength="120" placeholder="Ex.: Conciliação bancária" value="'+e(pre.tit||'')+'"><datalist id="ctsug">'+CT_SUG.map(function(x){return '<option value="'+e(x)+'">';}).join('')+'</datalist></label>'+
+    '<div class="row"><label style="flex:1">Dia<input type="date" name="dia" required value="'+(pre.dia||NX.today())+'"></label><label style="flex:1">Competência<input type="month" name="comp" required value="'+(pre.comp||NX.shiftMonth(NX.ym(),-1))+'"></label></div>'+
+    '<div class="row"><label style="flex:1">Responsável<select name="resp">'+db.staff.filter(function(x){return x.ativo!==false;}).map(function(x){return '<option value="'+x.id+'"'+(x.id===(pre.resp||me)?' selected':'')+'>'+e(x.nome)+'</option>';}).join('')+'</select></label>'+
+    '<label style="flex:1">Prioridade<select name="prio"><option value="media">Média</option><option value="alta">Alta</option><option value="baixa">Baixa</option></select></label></div>'+
+    '<label>Marcar etapa do fechamento ao concluir<select name="et"><option value="">Não vincular</option>'+ETAPAS.map(function(x){return '<option value="'+x[0]+'">'+e(x[1])+'</option>';}).join('')+'</select></label>'+
+    '<p class="help" style="font-size:12px">Com a etapa vinculada, quando a demanda for concluída o Fechamento mensal do cliente é atualizado sozinho.</p>',
+    function(fd){var c=String(fd.get('cli')||'');if(!c||c==='__todos'){NX.toast('Escolha o cliente.');return false;}var tit=String(fd.get('tit')||'').trim();if(!tit){NX.toast('Escreva a demanda.');return false;}
+      var dia=String(fd.get('dia')),comp=String(fd.get('comp')),et=String(fd.get('et')||'');
+      var t={id:NX.uid(),tipo:'cliente',cliente:c,tpl:'ctsem',titulo:tit,setor:'Contábil',comp:comp,meta:dia,venc:dia,multa:false,resp:String(fd.get('resp')),status:'nao',prio:String(fd.get('prio')||'media'),criado:NX.today(),origem:'contabil',log:[]};
+      if(et)t.ctEtapa=et;tlog(t,'Demanda lançada pelo Controle contábil');db.tasks.push(t);try{logEq('Nova demanda do contábil',tit,c);}catch(_){}persist();
+      NX.toast('Demanda criada. Ela já aparece no Controle de processos ('+NX.fcomp(comp)+').');CTW.ini=ctSegunda(dia);contabil();});
+  var sel=df.querySelector('select[name=cli]');if(sel)sel.onchange=function(){if(sel.value!=='__todos')return;sel.innerHTML='<option value="">Escolha o cliente</option>'+todos.map(function(c){return '<option value="'+c.id+'">'+e(cliCod(c)+' · '+(c.fantasia||c.nome))+'</option>';}).join('');};
+  var sb=df.querySelector('button[type=submit]');if(sb)sb.textContent='Lançar demanda';}
+function ctSemana(){var ini=CTW.ini=CTW.ini||ctSegunda(),fim=ctMaisDias(ini,6),hj=NX.today(),me=(meStaff()||{}).id;
+  var base=ctDemandas().filter(function(t){return CTW.quem!=='minhas'||t.resp===me;});
+  var daSemana=base.filter(function(t){return t.venc>=ini&&t.venc<=fim;}),atras=base.filter(function(t){return t.status!=='ok'&&t.venc&&t.venc<ini&&t.venc<hj;});
+  var feitas=daSemana.filter(function(t){return t.status==='ok';}).length,pct=daSemana.length?Math.round(feitas/daSemana.length*100):0;
+  var DIAS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+  var linha=function(t){var c=cli(t.cliente)||{},s=stInfo(t.status);return '<tr><td><b>'+e(t.titulo)+'</b><span class="help" style="display:block;margin:0">'+e(cliCod(c)+' · '+(c.fantasia||c.nome||''))+' · competência '+NX.fcomp(t.comp)+(t.ctEtapa?' · etapa: '+e((ETAPAS.filter(function(x){return x[0]===t.ctEtapa;})[0]||['',''])[1]):'')+'</span></td>'+
+    '<td>'+av(t.resp)+' '+e((staffBy(t.resp)||{}).nome||'')+'</td><td class="num">'+(late(t)?'<span style="color:var(--bad);font-weight:600">'+NX.fdate(t.venc)+'</span>':NX.fdate(t.venc))+'</td>'+
+    '<td><button type="button" class="pill '+s[2]+'" data-ctst="'+t.id+'">'+s[1]+'</button></td></tr>';};
+  var tabela=function(L){return '<div class="tbl"><table><thead><tr><th>Demanda</th><th>Responsável</th><th>Dia</th><th>Status</th></tr></thead><tbody>'+L.map(linha).join('')+'</tbody></table></div>';};
+  var porDia='';for(var i=0;i<7;i++){var d=ctMaisDias(ini,i),L=daSemana.filter(function(t){return t.venc===d;});if(!L.length&&i>4)continue;
+    porDia+='<section class="card" style="margin-bottom:12px'+(d===hj?';border-color:#2E5C99':'')+'"><div class="row between" style="margin-bottom:'+(L.length?'8px':'0')+'"><h2 style="margin:0">'+DIAS[i]+' <span class="help" style="font-weight:500;margin:0">'+NX.fdate(d)+(d===hj?' · hoje':'')+'</span></h2><button type="button" class="btn b-line" data-ctadd="'+d+'">+ Demanda</button></div>'+(L.length?tabela(L):'<p class="help" style="margin:6px 0 0">Nenhuma demanda.</p>')+'</section>';}
+  shell('contabil',head('Controle contábil','Lance as demandas da semana do contábil. Elas aparecem no Controle de processos e, se vinculadas a uma etapa, atualizam o Fechamento mensal ao serem concluídas.')+ctTabs()+
+    '<div class="row" style="margin-bottom:14px;align-items:center;gap:8px"><button type="button" class="btn b-line" id="ctwp" aria-label="Semana anterior"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b class="num">'+NX.fdate(ini)+' a '+NX.fdate(fim)+'</b><button type="button" class="btn b-line" id="ctwn" aria-label="Próxima semana"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="btn b-text" id="ctwh">Esta semana</button>'+
+    '<div class="tabs" role="tablist" style="margin:0 0 0 auto"><button role="tab" data-ctq="todas" aria-selected="'+(CTW.quem!=='minhas')+'">Todas</button><button role="tab" data-ctq="minhas" aria-selected="'+(CTW.quem==='minhas')+'">Só as minhas</button></div><button type="button" class="btn b-blue" id="ctwnova">+ Nova demanda</button></div>'+
+    '<div class="kpis" style="margin-bottom:16px"><div class="kpi"><span>Demandas da semana</span><strong>'+daSemana.length+'</strong></div><div class="kpi"><span>Concluídas</span><strong>'+feitas+' <small style="font-size:14px;color:var(--muted)">'+pct+'%</small></strong></div><div class="kpi"><span>Em aberto</span><strong>'+(daSemana.length-feitas)+'</strong></div><div class="kpi"><span>Atrasadas de semanas anteriores</span><strong style="color:'+(atras.length?'var(--bad)':'inherit')+'">'+atras.length+'</strong></div></div>'+
+    (atras.length?'<section class="card" style="margin-bottom:12px;border-color:#F1C9C5"><h2 style="margin:0 0 8px;color:var(--bad)">Atrasadas</h2>'+tabela(atras.sort(function(a,b){return a.venc<b.venc?-1:1;}))+'</section>':'')+porDia+
+    '<p class="help">Para ver tudo junto com as outras áreas, abra o <a href="#/processos">Controle de processos</a> e filtre pelo setor Contábil.</p>');
+  ctTabsBind();
+  var go=function(n){CTW.ini=ctMaisDias(CTW.ini,n);contabil();};
+  var $g=function(i){return document.getElementById(i);};$g('ctwp').onclick=function(){go(-7);};$g('ctwn').onclick=function(){go(7);};$g('ctwh').onclick=function(){CTW.ini=ctSegunda();contabil();};$g('ctwnova').onclick=function(){ctNovaDemanda({dia:(hj>=ini&&hj<=fim)?hj:ini});};
+  root.querySelectorAll('[data-ctadd]').forEach(function(b){b.onclick=function(){ctNovaDemanda({dia:b.getAttribute('data-ctadd')});};});
+  root.querySelectorAll('[data-ctq]').forEach(function(b){b.onclick=function(){CTW.quem=b.getAttribute('data-ctq');contabil();};});
+  root.querySelectorAll('[data-ctst]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var t=db.tasks.filter(function(x){return x.id===b.getAttribute('data-ctst');})[0];if(t)statusMenu(t,b);};});}
+var _cdvSem=contabDirView;contabDirView=function(){if(S.ctTab==='sem'){ctSemana();return;}_cdvSem.apply(this,arguments);};
+
 
 /* ===================== CADASTRO SUFRAMA ===================== */
 var SUFS=['CADASTRADO','EM ANÁLISE SUFRAMA','AGUARDANDO DOCUMENTOS','AGUARDANDO PAGAMENTO','INDEFERIDO – EM RECURSO','INDEFERIDO – PENDÊNCIA','INDEFERIDO – SEM RECURSO','NÃO INICIADO','NÃO SE APLICA'];
