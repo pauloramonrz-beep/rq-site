@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /acompanhe/
 Disallow: /portal/
 Disallow: /financeiro/
 Disallow: /contrato/

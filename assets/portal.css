@@ -420,3 +420,21 @@ dialog h2{font-size:17px;color:var(--ink)}
 .ct-plan{background:#F5F7FA;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0 4px}
 .ct-hist{margin:8px 0;font-size:13px}.ct-hist summary{cursor:pointer;font-weight:600;color:var(--info)}
 .ct-hist ul{list-style:none;padding:0;margin:8px 0 0}.ct-hist li{padding:6px 0;border-bottom:1px solid #EEF1F5}.ct-hist li span{display:block;color:var(--muted);font-size:12px}
+/* ===== comercial: serviços da proposta ===== */
+.sv-box{border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:0}
+.sv-box legend{font-weight:600;padding:0 6px;font-size:13.5px}
+.sv-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;margin-bottom:6px}
+.sv-row .sv-rm{min-height:40px;padding:0;justify-content:center}
+@media(max-width:600px){.sv-row{grid-template-columns:1fr 1fr 40px}.sv-row select[name=sv_nome]{grid-column:1/-1}}
+.soc-lk{display:block;font-size:12px;color:var(--info);font-weight:500;margin-top:4px;text-decoration:none}
+.soc-lk:hover{text-decoration:underline}
+/* ===== societário ===== */
+.soc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.soc-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;margin:0}
+.soc-card:hover{border-color:#B9C4D4}
+.soc-et{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.soc-et.atual{border-color:#2E5C99;box-shadow:0 0 0 1px #2E5C99 inset}
+.soc-n{width:26px;height:26px;border-radius:50%;color:#fff;display:inline-grid;place-items:center;font:600 12px Inter,system-ui,sans-serif;flex:none}
+.soc-destaque{border-color:#C9D7EC;background:#F7FAFE}
+.soc-ficha{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:#fff}
+.soc-ficha summary{cursor:pointer;font-weight:600}

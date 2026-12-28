@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Acompanhamento do processo | RQ Contabilidade</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--navy:#0F2440;--ink:#0B1B33;--muted:#5E6B80;--line:#E4E8EF;--soft:#F5F7FA;--ok:#1F7A55;--bad:#B42318;--info:#1F4E8C}
+body{margin:0;font:400 15px/1.55 Inter,system-ui,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased}
+a{color:var(--info)}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:760px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.top img{height:34px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px;margin-bottom:14px}
+.kicker{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+h1{font-size:24px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 10px}
+.meta{color:var(--muted);font-size:13.5px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.kp div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kp span{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.kp b{font-size:17px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#EDF1F6;border-radius:6px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--navy);border-radius:6px}
+.recado{background:#EEF3FA;border:1px solid #C9D7EC;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.recado b{display:block;font-size:12.5px;color:var(--info);margin-bottom:2px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 16px 34px}
+.tl li::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;border:2px solid #C5CFDC;background:#fff;display:grid;place-items:center}
+.tl li.ok .dot{background:var(--ok);border-color:var(--ok)}
+.tl li.atual .dot{border-color:var(--navy);box-shadow:0 0 0 4px rgba(15,36,64,.12)}
+.tl li.atual .nm{font-weight:700}
+.tl li.na .nm{text-decoration:line-through;color:var(--muted)}
+.tl .nm{font-weight:500}
+.tl small{display:block;color:var(--muted);font-size:12.5px}
+.tl .rc{background:var(--soft);border-radius:8px;padding:6px 10px;margin-top:4px;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:0;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.b-navy{background:var(--navy);color:#fff}.b-line{background:#fff;color:var(--ink);border:1px solid #DDE3EC}.b-wa{background:#1F7A55;color:#fff}
+.btn[disabled]{opacity:.6;cursor:wait}
+.passo{border:2px solid #C9D7EC;background:#F7FAFE}
+.aviso{font-size:12.5px;color:var(--muted);text-align:center;margin-top:18px}
+form label{display:block;font-weight:500;font-size:14px;margin:0 0 12px}
+form input[type=text],form input[type=email],form input[type=tel],form input[type=number],form textarea,form select{display:block;width:100%;margin-top:4px;min-height:46px;border:1px solid #DDE3EC;border-radius:10px;padding:10px 12px;font:400 16px Inter,system-ui,sans-serif;background:#fff;color:var(--ink)}
+form textarea{min-height:88px}
+.ck{display:flex!important;align-items:flex-start;gap:10px;font-weight:400}
+.ck input{width:20px;height:20px;margin-top:2px;flex:none}
+.socio{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--soft)}
+.arq{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.arq select{grid-column:1/2;min-height:40px;margin:0}
+.arq .x{grid-row:1/3;grid-column:2}
+.fs{border:0;padding:0;margin:0 0 14px}.fs legend{font-weight:600;font-size:15px;margin-bottom:8px}
+.req{color:var(--bad)}
+.err{color:var(--bad);font-weight:500}
+.prog{font-size:14px;color:var(--info);font-weight:500;margin:10px 0}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #EEF1F5;padding:10px 0}
+.doc:last-child{border-bottom:0}
+.hide{display:none!important}
+@media(max-width:560px){h1{font-size:21px}.kp{grid-template-columns:1fr 1fr}.kp div:last-child{grid-column:1/-1}.btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="/assets/logo-rq.png" alt="RQ Contabilidade"></div></header>
+<main class="wrap" id="app"><div class="card"><p class="meta">Carregando o seu processo…</p></div></main>
+<script>
+(function(){
+  var SB='https://ciylpjtxhvdmvapeatcd.supabase.co',KEY='sb_publishable_D43CEVQ6XVIQIs3sYfY6Mw_MoQOMNGp',WA='5592981798779';
+  var app=document.getElementById('app'),tok=(new URLSearchParams(location.search).get('t')||'').trim();
+  var H={'apikey':KEY,'Authorization':'Bearer '+KEY};
+  function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fd(d){if(!d)return '—';var m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:d;}
+  function fdt(iso){try{return new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(_){return iso;}}
+  function wa(msg){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(msg);}
+  var ICO_OK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  function invalido(){document.title='Processo não encontrado | RQ Contabilidade';
+    app.innerHTML='<div class="card"><h1>Não encontramos este processo</h1><p class="meta">O link pode ter sido desativado ou estar incompleto. Fale com a gente que ajudamos.</p><p><a class="btn b-wa" target="_blank" rel="noopener" href="'+wa('Tentei abrir o link de acompanhamento do meu processo societário e não consegui. Pode me ajudar?')+'">Falar no WhatsApp</a></p></div>';}
+  if(!/^[A-Za-z0-9_-]{24,64}$/.test(tok)){invalido();return;}
+  var D=null,mostrarForm=false;
+  function rpc(fn,body){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||('erro '+r.status));return j;});});}
+  function carregar(){return rpc('abertura_status',{p_token:tok}).then(function(d){if(!d||!d.empresa){invalido();return;}D=d;desenhar();}).catch(function(){invalido();});}
+  var TIPO_TXT={abertura:'a abertura',alteracao:'a alteração contratual',baixa:'a baixa',regularizacao:'a regularização'};
+  function desenhar(){var d=D,et=d.etapas||[],ini=et.findIndex?et.findIndex(function(x){return x.sit!=='ok'&&x.sit!=='na';}):-1;document.title='Acompanhamento · '+d.tipoNome+' | RQ Contabilidade';
+    var msgWa='Olá! Quero falar sobre um processo societário.\n\nProcesso: '+d.tipoNome+'\nEmpresa: '+d.empresa+'\nEtapa atual: '+(d.concluida?'concluído':(d.etapaAtual||'—'))+'\nCódigo do acompanhamento: '+(d.codigo||tok.slice(-6).toUpperCase())+'\n\nMinha dúvida:\n';
+    var fichaBloco=d.fichaEm?'<div class="card"><h2>Ficha e documentos</h2><p class="meta" style="margin:0 0 10px">Recebemos sua ficha em '+fdt(d.fichaEm)+'.</p><button class="btn b-line" id="abrirForm">Enviar mais informações</button></div>':
+      '<div class="card passo"><p class="kicker" style="margin:0">PRIMEIRO PASSO</p><h2 style="margin:2px 0 6px">Ficha e documentos</h2><p class="meta" style="margin:0 0 12px">Para começarmos, preencha uma ficha curta e envie os documentos. Leva poucos minutos.</p><button class="btn b-navy" id="abrirForm">Preencher ficha e enviar documentos</button></div>';
+    var docs=(d.entrega||[]);
+    app.innerHTML=
+      '<div class="card"><p class="kicker" style="margin:0">Acompanhamento · '+e(d.tipoNome)+'</p><h1>'+e(d.empresa)+'</h1><p class="meta" style="margin:0">'+(d.cidade?e(d.cidade)+' · ':'')+'Início em '+fd(d.inicio)+'</p>'+
+        '<div class="kp"><div><span>Situação</span><b>'+(d.concluida?'Concluído':'Em andamento')+'</b></div><div><span>'+(d.concluida?'Concluído em':'Previsão')+'</span><b>'+fd(d.concluida?d.concluidaEm:d.previsao)+'</b></div><div><span>Progresso</span><b>'+(+d.pct||0)+'%</b></div></div>'+
+        '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(+d.pct||0)+'" aria-label="Progresso do processo"><i style="width:'+(+d.pct||0)+'%'+(d.concluida?';background:#1F7A55':'')+'"></i></div>'+
+        (d.concluida?'':'<p class="meta" style="margin:12px 0 0">Etapa atual: <b style="color:var(--ink)">'+e(d.etapaAtual||'—')+'</b>'+(d.resp?' · com '+e(d.resp)+', da equipe RQ':'')+'</p>')+'</div>'+
+      (d.recado?'<div class="recado"><b>Recado da equipe RQ</b>'+e(d.recado).replace(/\n/g,'<br>')+'</div>':'')+
+      (d.fichaEm?'':fichaBloco)+
+      '<div id="formBox" class="hide"></div>'+
+      '<div class="card"><h2>Etapas</h2><ol class="tl">'+et.map(function(x,i){var cls=x.sit==='ok'?'ok':x.sit==='na'?'na':(i===ini?'atual':'');return '<li class="'+cls+'"><span class="dot">'+(x.sit==='ok'?ICO_OK:'')+'</span><span class="nm">'+e(x.nome)+'</span><small>'+(x.sit==='ok'?'Concluída em '+fd(x.concl):x.sit==='na'?'Não se aplica':i===ini?'Em andamento agora':'A seguir')+'</small>'+(x.recado?'<div class="rc">'+e(x.recado)+'</div>':'')+'</li>';}).join('')+'</ol></div>'+
+      (d.fichaEm?fichaBloco:'')+
+      (docs.length?'<div class="card"><h2>Documentos da sua empresa</h2><p class="meta" style="margin:0 0 8px">Arquivos entregues pela equipe RQ. Guarde uma cópia.</p>'+docs.map(function(x,i){return '<div class="doc"><span><b>'+e(x.titulo||x.nome)+'</b><small class="meta" style="display:block">'+fdt(x.em)+'</small></span><button class="btn b-line" data-baixar="'+i+'" style="width:auto">Baixar</button></div>';}).join('')+'</div>':'')+
+      '<div class="card" style="text-align:center"><p class="meta" style="margin:0 0 10px">Ficou com alguma dúvida? Fale com a equipe RQ.</p><a class="btn b-wa" target="_blank" rel="noopener" href="'+wa(msgWa)+'">Falar no WhatsApp</a></div>'+
+      '<p class="aviso">Atualizado em '+fdt(d.atualizado)+' (horário de Brasília). A previsão pode mudar conforme os prazos dos órgãos públicos.</p>';
+    var b=document.getElementById('abrirForm');if(b)b.onclick=function(){abrirForm();};
+    app.querySelectorAll('[data-baixar]').forEach(function(bt){bt.onclick=function(){var x=docs[+bt.getAttribute('data-baixar')];bt.disabled=true;
+      fetch(SB+'/storage/v1/object/sign/societario/'+x.path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({expiresIn:300})}).then(function(r){return r.json();}).then(function(j){bt.disabled=false;var u=j.signedURL||j.signedUrl;if(!u){alert('Não foi possível baixar agora. Tente de novo em instantes.');return;}window.open(SB+'/storage/v1'+u,'_blank','noopener');}).catch(function(){bt.disabled=false;alert('Não foi possível baixar agora.');});};});
+    if(mostrarForm)abrirForm();}
+  /* ---------- ficha ---------- */
+  var DOCS={abertura:['RG ou CNH de cada sócio','Comprovante de residência de cada sócio','Certidão de casamento (se o sócio for casado)','IPTU ou contrato de locação do endereço da empresa'],alteracao:['RG ou CNH e comprovante de residência dos novos sócios','IPTU ou contrato de locação do novo endereço (se mudar)','Outros documentos da mudança'],baixa:['RG ou CNH dos sócios','Comprovantes de débitos ou parcelamentos (se tiver)'],regularizacao:['Notificações ou cobranças recebidas (se tiver)','Comprovantes de pagamentos ou parcelamentos (se tiver)']};
+  var TIPOS_ARQ=['RG ou CNH','CPF','Comprovante de residência','Certidão de casamento','IPTU / contrato de locação','Contrato social / alteração','Notificação ou cobrança','Comprovante de pagamento','Outro'];
+  var arquivos=[];
+  function campo(n,rot,req,tipo,ph){return '<label>'+rot+(req?' <span class="req">*</span>':'')+'<input type="'+(tipo||'text')+'" name="'+n+'"'+(req?' required':'')+(ph?' placeholder="'+e(ph)+'"':'')+(tipo==='tel'?' inputmode="tel" autocomplete="tel"':'')+(tipo==='email'?' autocomplete="email"':'')+'></label>';}
+  function socioHTML(req){return '<div class="socio"><label>Nome do sócio'+(req?' <span class="req">*</span>':'')+'<input type="text" data-s="nome"'+(req?' required':'')+'></label><label>Participação (%)<input type="number" data-s="part" min="0" max="100" step="0.01" inputmode="decimal"></label><label>Telefone<input type="tel" data-s="tel" inputmode="tel"></label><label>E-mail<input type="email" data-s="email"></label><label class="ck"><input type="checkbox" data-s="adm"> Vai administrar a empresa</label><button type="button" class="btn b-line rm-s" style="min-height:38px;width:auto">Remover sócio</button></div>';}
+  function abrirForm(){mostrarForm=true;var t=D.tipo,box=document.getElementById('formBox');box.classList.remove('hide');var sociosReq=t==='abertura';
+    var esp='';
+    if(t==='abertura')esp=campo('nome1','Nome que você quer para a empresa',true)+campo('nome2','Outra opção de nome (se o primeiro já existir)')+'<label>O que a empresa vai fazer <span class="req">*</span><textarea name="atividade" required></textarea></label>'+campo('capital','Capital social (R$)',true,'text','Ex.: 10.000,00')+campo('emailEmp','E-mail da empresa (se for outro)',false,'email')+campo('telEmp','Telefone da empresa (se for outro)',false,'tel');
+    if(t==='alteracao')esp='<fieldset class="fs"><legend>O que vai mudar <span class="req">*</span></legend>'+['Endereço','Entrada ou saída de sócios','Atividades','Capital social','Nome da empresa','Administrador','Outro'].map(function(x){return '<label class="ck"><input type="checkbox" name="muda" value="'+e(x)+'"> '+e(x)+'</label>';}).join('')+'</fieldset>'+campo('capital','Novo capital social (se mudar)',false,'text','Ex.: 50.000,00')+'<label>Explique em poucas palavras<textarea name="explica"></textarea></label>';
+    if(t==='baixa')esp='<fieldset class="fs"><legend>Tem funcionários registrados? <span class="req">*</span></legend><label class="ck"><input type="radio" name="func" value="Não" required> Não</label><label class="ck"><input type="radio" name="func" value="Sim"> Sim</label></fieldset>'+campo('parada','Desde quando a empresa está parada')+campo('guarda','Quem vai guardar os documentos da empresa');
+    if(t==='regularizacao')esp='<fieldset class="fs"><legend>Onde está a pendência</legend>'+['Receita Federal','Prefeitura','Estado','Junta Comercial','INSS/FGTS','Não sei'].map(function(x){return '<label class="ck"><input type="checkbox" name="onde" value="'+e(x)+'"> '+e(x)+'</label>';}).join('')+'</fieldset><label>Conte em poucas palavras<textarea name="conte"></textarea></label>';
+    var temSocios=t==='abertura'||t==='alteracao';
+    box.innerHTML='<div class="card"><h2>Ficha e documentos</h2><p class="meta">Leva poucos minutos: só pedimos o que não dá para tirar dos documentos. Campos com <span class="req">*</span> são obrigatórios.</p><form id="fic" novalidate>'+
+      '<fieldset class="fs"><legend>Contato</legend>'+campo('cnome','Seu nome',true)+campo('ctel','Telefone / WhatsApp',true,'tel')+campo('cemail','E-mail',true,'email')+'</fieldset>'+
+      (esp?'<fieldset class="fs"><legend>'+e(D.tipoNome)+'</legend>'+esp+'</fieldset>':'')+
+      (temSocios?'<fieldset class="fs"><legend>'+(t==='abertura'?'Sócios <span class="req">*</span>':'Novos sócios (se houver)')+'</legend><p class="meta" style="margin:-4px 0 10px">Só o que não está nos documentos. CPF, RG, endereço e estado civil a gente tira dos documentos anexados.</p><div id="socios">'+(sociosReq?socioHTML(true):'')+'</div><button type="button" class="btn b-line" id="addS" style="width:auto">+ Adicionar sócio</button></fieldset>':'')+
+      (t==='abertura'||t==='baixa'?'<label>Algo mais que devemos saber?<textarea name="mais"></textarea></label>':'')+
+      '<fieldset class="fs"><legend>Documentos</legend><p class="meta" style="margin:-4px 0 6px">Pode ser foto do celular ou PDF (até 15 MB cada). Daqui a gente tira CPF, RG, endereços e estado civil, sem você precisar digitar. Normalmente pedimos:</p><ul class="meta" style="margin:0 0 10px;padding-left:20px">'+(DOCS[t]||[]).map(function(x){return '<li>'+e(x)+'</li>';}).join('')+'</ul><div id="arqs"></div><label class="btn b-line" style="width:auto;display:inline-flex">+ Anexar arquivos<input type="file" id="fileIn" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.doc,.docx,image/*,application/pdf" style="display:none"></label></fieldset>'+
+      '<label class="ck"><input type="checkbox" name="lgpd" required> <span>Autorizo a RQ a usar estes dados e documentos somente para este processo, conforme a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>. <span class="req">*</span></span></label>'+
+      '<p class="err" id="ferr" role="alert"></p><p class="prog" id="fprog" aria-live="polite"></p><button type="submit" class="btn b-navy" id="fenv">Enviar ficha e documentos</button></form></div>';
+    var f=document.getElementById('fic'),sl=document.getElementById('socios');
+    var ligaS=function(){if(!sl)return;sl.querySelectorAll('.rm-s').forEach(function(b){b.onclick=function(){if(sociosReq&&sl.querySelectorAll('.socio').length<=1){alert('Na abertura é preciso pelo menos 1 sócio.');return;}b.parentNode.remove();};});};ligaS();
+    var as=document.getElementById('addS');if(as)as.onclick=function(){sl.insertAdjacentHTML('beforeend',socioHTML(sociosReq));ligaS();};
+    var desArq=function(){var b=document.getElementById('arqs');b.innerHTML=arquivos.map(function(a,i){return '<div class="arq"><span style="font-size:14px;word-break:break-all">'+e(a.file.name)+' <small class="meta">('+Math.round(a.file.size/1024)+' KB)</small></span><button type="button" class="btn b-line x" data-rx="'+i+'" aria-label="Remover arquivo" style="width:auto;min-height:38px">Remover</button><select data-tx="'+i+'" aria-label="Tipo do documento">'+TIPOS_ARQ.map(function(x){return '<option'+(x===a.tipo?' selected':'')+'>'+x+'</option>';}).join('')+'</select></div>';}).join('');
+      b.querySelectorAll('[data-rx]').forEach(function(x){x.onclick=function(){arquivos.splice(+x.getAttribute('data-rx'),1);desArq();};});b.querySelectorAll('[data-tx]').forEach(function(x){x.onchange=function(){arquivos[+x.getAttribute('data-tx')].tipo=x.value;};});};
+    document.getElementById('fileIn').onchange=function(ev){var err=document.getElementById('ferr');err.textContent='';[].slice.call(ev.target.files||[]).forEach(function(file){if(arquivos.length>=25){err.textContent='No máximo 25 arquivos por envio.';return;}if(!/\.(pdf|jpe?g|png|webp|heic|heif|docx?)$/i.test(file.name)){err.textContent='Tipo de arquivo não aceito: '+file.name+'. Use PDF, foto (JPG, PNG, WEBP, HEIC) ou Word.';return;}if(file.size>15728640){err.textContent='O arquivo '+file.name+' passa de 15 MB.';return;}arquivos.push({file:file,tipo:'Outro'});});ev.target.value='';desArq();};
+    desArq();box.scrollIntoView({behavior:'smooth',block:'start'});
+    f.onsubmit=function(ev){ev.preventDefault();var err=document.getElementById('ferr'),pg=document.getElementById('fprog'),bt=document.getElementById('fenv');err.textContent='';
+      var v=function(n){var x=f.elements[n];return x?String(x.value||'').trim():'';};
+      var falta=[].slice.call(f.querySelectorAll('[required]')).filter(function(x){return x.type==='checkbox'?!x.checked:x.type==='radio'?!f.querySelector('input[name="'+x.name+'"]:checked'):!String(x.value||'').trim();});
+      if(t==='alteracao'&&!f.querySelectorAll('input[name=muda]:checked').length){err.textContent='Marque o que vai mudar.';return;}
+      if(falta.length){err.textContent='Preencha os campos obrigatórios (*).';try{falta[0].focus();}catch(_){}return;}
+      if(!/^\S+@\S+\.\S+$/.test(v('cemail'))){err.textContent='Confira o e-mail.';f.elements.cemail.focus();return;}
+      var campos=[['Seu nome',v('cnome')],['Telefone / WhatsApp',v('ctel')],['E-mail',v('cemail')]];
+      if(t==='abertura')campos.push(['Nome desejado',v('nome1')],['Outra opção de nome',v('nome2')],['O que a empresa vai fazer',v('atividade')],['Capital social (R$)',v('capital')],['E-mail da empresa',v('emailEmp')],['Telefone da empresa',v('telEmp')]);
+      if(t==='alteracao')campos.push(['O que vai mudar',[].map.call(f.querySelectorAll('input[name=muda]:checked'),function(x){return x.value;}).join(', ')],['Novo capital social',v('capital')],['Explicação',v('explica')]);
+      if(t==='baixa')campos.push(['Tem funcionários registrados',(f.querySelector('input[name=func]:checked')||{}).value||''],['Parada desde',v('parada')],['Quem guarda os documentos',v('guarda')]);
+      if(t==='regularizacao')campos.push(['Onde está a pendência',[].map.call(f.querySelectorAll('input[name=onde]:checked'),function(x){return x.value;}).join(', ')],['Relato',v('conte')]);
+      if(f.elements.mais)campos.push(['Algo mais',v('mais')]);
+      var socios=sl?[].map.call(sl.querySelectorAll('.socio'),function(s){var g=function(k){var x=s.querySelector('[data-s="'+k+'"]');return x.type==='checkbox'?x.checked:String(x.value||'').trim();};return {nome:g('nome'),part:g('part'),tel:g('tel'),email:g('email'),adm:g('adm')};}).filter(function(s){return s.nome;}):[];
+      if(t==='abertura'&&!socios.length){err.textContent='Informe pelo menos 1 sócio.';return;}
+      bt.disabled=true;var enviados=[],i=0;
+      var sobe=function(){if(i>=arquivos.length)return Promise.resolve();var a=arquivos[i],nm=a.file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80),rnd=Math.random().toString(36).slice(2,10),path=tok+'/cliente/'+rnd+'-'+nm;
+        pg.textContent='Enviando documento '+(i+1)+' de '+arquivos.length+'…';
+        return fetch(SB+'/storage/v1/object/societario/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:Object.assign({'x-upsert':'false','Content-Type':a.file.type||'application/octet-stream'},H),body:a.file}).then(function(r){if(!r.ok)return r.json().catch(function(){return {};}).then(function(j){throw new Error('Não foi possível enviar '+a.file.name+(j&&j.message?' ('+j.message+')':'')+'.');});enviados.push({nome:a.file.name,tipo:a.tipo,path:path,tam:a.file.size});i++;return sobe();});};
+      sobe().then(function(){pg.textContent='Enviando a ficha…';return rpc('societario_enviar_ficha',{p_token:tok,p_dados:{processo:D.tipoNome,empresa:D.empresa,campos:campos,socios:socios},p_arquivos:enviados});})
+        .then(function(){arquivos=[];mostrarForm=false;var n=enviados.length;app.insertAdjacentHTML('afterbegin','');box.innerHTML='<div class="card" style="border-color:#CDE7DA;background:#F0F8F4"><h2 style="color:#1F7A55">Ficha enviada</h2><p style="margin:0">Recebemos sua ficha e '+n+' documento(s). A equipe RQ já foi avisada e dá andamento por aqui. Obrigado!</p></div>';box.scrollIntoView({behavior:'smooth'});D.fichaEm=new Date().toISOString();})
+        .catch(function(x){bt.disabled=false;pg.textContent='';var m=String(x&&x.message||x);err.textContent=/limite_envios/.test(m)?'Você já fez muitos envios hoje. Tente amanhã ou fale com a gente no WhatsApp.':/link_invalido/.test(m)?'Este link não está mais ativo.':/ficha_grande|arquivos_demais/.test(m)?'A ficha ficou grande demais. Envie menos arquivos por vez.':m;});};}
+  carregar();
+})();
+</script>
+</body>
+</html>
