@@ -411,3 +411,9 @@ dialog h2{font-size:17px;color:var(--ink)}
 .alerta-venc{border-radius:10px!important}
 .mtop{background:#0F2440}
 .grp .bar-track{height:4px!important;background:#EDF1F6}
+/* controle contábil: meses antes de o cliente entrar */
+.ct-antes{display:flex;align-items:center;justify-content:center;width:100%;min-width:52px;min-height:36px;border-radius:8px;border:1px dashed #C5CFDC;background:repeating-linear-gradient(135deg,#F5F7FA 0 6px,#EBEFF4 6px 12px);color:#8B97A8;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.04em;box-sizing:border-box}
+.ct-leg-antes{display:inline-flex;align-items:center;gap:6px}
+.legend .ct-leg-antes::before{content:"";width:12px;height:12px;border-radius:3px;border:1px dashed #C5CFDC;background:repeating-linear-gradient(135deg,#F5F7FA 0 3px,#E3E8EF 3px 6px)}
+.ct-op{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;margin-right:16px;font-size:14px}
+.ct-op input{width:auto;min-height:0}
