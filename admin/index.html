@@ -3518,6 +3518,11 @@ NAVOK.societario='processos';NAV_NOVOS.push(['societario','Societário',null]);
 NAV_SEC.forEach(function(s){if(s[0]==='Operacional'){var i=s[1].indexOf('onboarding');s[1].splice(i>-1?i+1:s[1].length,0,'societario');}});
 var _shSOC=shell;shell=function(active,html){_shSOC(active,html);try{var a=root.querySelector('.side a.nav[href="#/societario"]');if(a&&!a.querySelector('.cnt')){var n=socCountMeu();if(n)a.insertAdjacentHTML('beforeend','<span class="cnt">'+n+'</span>');}}catch(_){}};
 
+/* versão nova publicada: recarrega o painel sozinho (quando ninguém estiver digitando ou com janela aberta),
+   para nenhuma tela antiga continuar gravando com regras velhas */
+(function(){if(window.TVDEV===undefined){}var marca=null,chk=function(){fetch('/admin/index.html',{method:'HEAD',cache:'no-store'}).then(function(r){var v=r.headers.get('etag')||r.headers.get('last-modified')||'';if(!v)return;if(marca===null){marca=v;return;}
+  if(v!==marca){var ocupado=document.querySelector('dialog[open]')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));if(ocupado){setTimeout(chk,30000);return;}try{sessionStorage.setItem('rq_atualizou','1');}catch(_){}location.reload();}}).catch(function(){});};
+  chk();setInterval(chk,120000);})();
 /* ===================== IMPORTAR CONTROLE DO DP (planilha mensal do departamento) =====================
    Lê a planilha no navegador (nada vai para o repositório): aba CLIENTES (configuração por cliente),
    abas do mês (MMM-AA), 13º e DEMANDAS AVULSAS. Lança só o que está em aberto e configura o DP dos clientes. */
