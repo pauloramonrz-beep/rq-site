@@ -3536,7 +3536,7 @@ function socEditar(p){var leads=crmDb().leads.filter(function(l){return !l.exclu
     function(fd){['empresa','cnpj','cliente','contato','tel','email','cidade','natureza','inicio','lead'].forEach(function(k){p[k]=String(fd.get(k)||'').trim();});p.valor=nfNum(fd.get('valor'))||0;socHist(p,'Dados do processo editados');socSalvar(p);dlg.close();EX.societario(p.id);return false;});}
 NAVOK.societario='processos';NAV_NOVOS.push(['societario','Societário',null]);
 NAV_SEC.forEach(function(s){if(s[0]==='Operacional'){var i=s[1].indexOf('onboarding');s[1].splice(i>-1?i+1:s[1].length,0,'societario');}});
-var _shSOC=shell;shell=function(active,html){_shSOC(active,html);try{var a=root.querySelector('.side a.nav[href="#/societario"]');if(a&&!a.querySelector('.cnt')){var n=socCountMeu();if(n)a.insertAdjacentHTML('beforeend','<span class="cnt">'+n+'</span>');}}catch(_){}};
+var _shSOC=shell;shell=function(active,html){_shSOC(active,html);try{var a=root.querySelector('.side a.nav[href="#/societario"]');if(a&&!a.querySelector('.cnt')){var n=socAtivos().filter(function(p){return !socConcluido(p);}).length;if(n)a.insertAdjacentHTML('beforeend','<span class="cnt">'+n+'</span>');}}catch(_){}};
 
 /* versão nova publicada: recarrega o painel sozinho (quando ninguém estiver digitando ou com janela aberta),
    para nenhuma tela antiga continuar gravando com regras velhas */
