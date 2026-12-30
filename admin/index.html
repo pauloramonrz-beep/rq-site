@@ -3779,6 +3779,11 @@ var _shSEC=shell;shell=function(active,html){var sd0=root.querySelector('.side')
   if(foot)side.insertBefore(frag,foot);else side.appendChild(frag);
   side.scrollTop=st0;var cur=side.querySelector('a.nav[aria-current]');if(cur){var r=cur.getBoundingClientRect(),rs=side.getBoundingClientRect();if(r.top<rs.top||r.bottom>rs.bottom)cur.scrollIntoView({block:'nearest'});}
   side.addEventListener('scroll',function(){try{sessionStorage.setItem('nx_side_st',side.scrollTop);}catch(_){}},{passive:true});};
+/* mantém a posição da página quando a mesma tela é redesenhada (concluir demanda, abrir/fechar grupo, filtros…) */
+var _shPos=shell,_shUlt='';shell=function(active,html){var k=active+'|'+location.hash,mesma=k===_shUlt,y=window.scrollY||document.documentElement.scrollTop||0;
+  if(mesma){var h=document.documentElement.scrollHeight;document.body.style.minHeight=h+'px';}
+  _shPos(active,html);_shUlt=k;
+  if(mesma){window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);document.body.style.minHeight='';});}};
 
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('#agcfg');if(b){ev.preventDefault();agCfgDlg();}});
 setInterval(function(){if(GC.tok&&Date.now()<GC.exp&&GC.sync&&Date.now()-GC.sync>600000&&!document.querySelector('dialog[open]')){GC.sync=Date.now();gcImportar().then(function(r){if((r.novas||r.atualizadas||r.removidas)&&location.hash.indexOf('#/agenda')===0)agenda();},function(){});}},60000);
