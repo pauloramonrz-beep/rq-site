@@ -1096,7 +1096,15 @@ function openDlg(html,onsave){df.innerHTML=html+'<div class="row between"><butto
 var PLANOS_CAD=['Contabilidade consultiva','Contabilidade + BPO Prata','Contabilidade + BPO Ouro','Contabilidade + BPO Diamante','BPO Prata','BPO Ouro','BPO Diamante'];
 function cnaeFmt(n){n=String(n||'').replace(/\D/g,'');return n.length===7?n.slice(0,4)+'-'+n.slice(4,5)+'/'+n.slice(5):n;}
 function buscaCnpj(cnpj){cnpj=String(cnpj||'').replace(/\D/g,'');if(cnpj.length!==14)return Promise.reject(new Error('CNPJ inválido'));
-  return fetch('https://brasilapi.com.br/api/cnpj/v1/'+cnpj).then(function(r){if(!r.ok)throw new Error('CNPJ não encontrado na Receita ('+r.status+')');return r.json();}).then(function(d){
+  function pega(u){return fetch(u).then(function(r){if(!r.ok){var er=new Error('HTTP '+r.status);er.st=r.status;throw er;}return r.json();});}
+  /* CNPJ.ws: converte para o mesmo formato da BrasilAPI */
+  function deWs(w){var e=w.estabelecimento||{},cid=e.cidade||{},st=e.estado||{},sn=w.simples||{};return {razao_social:w.razao_social,nome_fantasia:e.nome_fantasia,data_inicio_atividade:e.data_inicio_atividade,cnae_fiscal:(e.atividade_principal||{}).id,
+    cnaes_secundarios:(e.atividades_secundarias||[]).map(function(a){return {codigo:a.id};}),descricao_tipo_de_logradouro:e.tipo_logradouro,logradouro:e.logradouro,numero:e.numero,complemento:e.complemento,bairro:e.bairro,cep:e.cep,
+    municipio:cid.nome,uf:st.sigla,codigo_municipio_ibge:cid.ibge_id,email:e.email,ddd_telefone_1:(e.ddd1||'')+(e.telefone1||''),porte:(w.porte||{}).descricao,natureza_juridica:(w.natureza_juridica||{}).descricao,
+    opcao_pelo_mei:sn.mei==='Sim',opcao_pelo_simples:sn.simples==='Sim',descricao_situacao_cadastral:e.situacao_cadastral,qsa:(w.socios||[]).map(function(q){return {nome_socio:q.nome,cnpj_cpf_do_socio:q.cpf_cnpj_socio,qualificacao_socio:(q.qualificacao_socio||{}).descricao};})};}
+  return pega('https://brasilapi.com.br/api/cnpj/v1/'+cnpj).catch(function(){return pega('https://minhareceita.org/'+cnpj);}).catch(function(){return pega('https://publica.cnpj.ws/cnpj/'+cnpj).then(deWs);})
+  .catch(function(er){throw new Error(er&&er.st===429?'Muitas consultas seguidas. Aguarde 1 minuto e tente de novo.':'Este CNPJ ainda não aparece nas bases públicas da Receita (empresas abertas há poucos dias podem levar algumas semanas). Envie o cartão CNPJ em PDF em "Escolher documentos" que o sistema preenche a partir dele, ou preencha manualmente.');})
+  .then(function(d){
     var nat=String(d.natureza_juridica||''),pt=String(d.porte||'').toUpperCase();
     return {nome:d.razao_social||'',fantasia:d.nome_fantasia||'',abertura:d.data_inicio_atividade||'',cnae:cnaeFmt(d.cnae_fiscal),cnaes:(d.cnaes_secundarios||[]).filter(function(x){return x.codigo;}).map(function(x){return cnaeFmt(x.codigo);}).join(', '),
       endereco:[[d.descricao_tipo_de_logradouro,d.logradouro].filter(Boolean).join(' ')+(d.numero?', '+d.numero:''),d.complemento,d.bairro,d.cep?'CEP '+String(d.cep).replace(/(\d{5})(\d{3})/,'$1-$2'):''].filter(Boolean).join(' - '),
@@ -1128,7 +1136,7 @@ function clientDialog(){var real=!!(window.NXS&&NXS.modo),docs=[],soc=[],extra={
   var msg=document.getElementById('cdMsg'),put=function(d){Object.keys(d).forEach(function(k){var i=document.getElementById('cd_'+k);if(i&&d[k]&&typeof d[k]!=='object')i.value=d[k];});
       if(d.regime)extra.regime=d.regime;if(d.situacao)extra.situacao=d.situacao;if(d.socios&&d.socios.length){soc=d.socios;document.getElementById('cdSoc').textContent='Sócios encontrados: '+soc.map(function(x){return x.nome+(x.adm?' (administrador)':'');}).join(', ')+'.';}},
     busca=function(){var cn=document.getElementById('cd_doc').value;if(String(cn).replace(/\D/g,'').length!==14){msg.textContent='Informe um CNPJ com 14 dígitos para buscar.';return;}msg.textContent='Buscando dados na Receita…';
-      buscaCnpj(cn).then(function(d){put(d);msg.textContent='Dados preenchidos pela Receita'+(d.situacao?' (situação: '+d.situacao+')':'')+'. Confira antes de salvar.';}).catch(function(e2){msg.textContent=e2.message+'. Preencha manualmente.';});};
+      buscaCnpj(cn).then(function(d){put(d);msg.textContent='Dados preenchidos pela Receita'+(d.situacao?' (situação: '+d.situacao+')':'')+'. Confira antes de salvar.';}).catch(function(e2){msg.textContent=e2.message+(/\.$/.test(e2.message)?'':'. Preencha manualmente.');});};
   document.getElementById('cdBusca').onclick=busca;
   document.getElementById('cdFiles').onchange=function(ev){var fs=[].slice.call(ev.target.files);if(!fs.length)return;msg.textContent='Lendo '+fs.length+' documento(s)…';
     fs.forEach(function(file){NX.readFile(file,function(r){docs.push(r);});});
