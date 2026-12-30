@@ -28,7 +28,7 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612260000"></script>
+<script src="/assets/store.js?v=202612301745"></script>
 <script src="/assets/auth.js?v=202612222310"></script>
 <script src="/assets/sync.js?v=202612281600"></script>
 <script src="/assets/explorer.js?v=202612222310"></script>
@@ -2382,7 +2382,7 @@ function nfBind(emp,pre,after){var f=document.getElementById('nff');if(!f)return
     var bt=f.querySelector('button.b-blue');bt.disabled=true;bt.textContent='Enviando para a Receita…';
     var sn=T.regime==='SN'&&NX.calcSimples?NX.calcSimples(T):null,sv=fd.get('serv'),prox=(db.notas||[]).filter(function(n){return n.cliente===emp.id;}).length+1;
     var dps={serie:'1',nDPS:prox,dCompet:fd.get('comp'),tomador:{doc:d,nome:fd.get('nome'),email:fd.get('email'),end:{cep:fd.get('cep'),cMun:fd.get('tibge'),xLgr:fd.get('lgr'),nro:fd.get('nro'),xBairro:fd.get('bairro')}},cTribNac:nfCTrib(sv),cTribMun:/^\d{3}$/.test(String(T.codmun||'').replace(/\D/g,''))?String(T.codmun).replace(/\D/g,''):'',xDescServ:fd.get('desc'),vServ:v,ret:ret,pAliq:al,pTotTribSN:sn?+sn.aliq.toFixed(2):0};
-    var ibx=NX.ibsDps(emp.nfIbs,sv,fd.get('comp'));if(ibx&&ibx.erro){NXN.janela('Falta configurar o IBS/CBS','<p>'+e(ibx.erro.replace('pela RQ','na ficha').replace(' Fale com a equipe para liberar a emissão.',''))+'</p><p class="help">'+(emp.rqint?'Configure em Notas fiscais → Configuração da RQ.':'Configure na ficha do cliente, em Serviços da nota fiscal → Reforma tributária.')+'</p>',[],'var(--warn)');return;}
+    var ibx=NX.ibsDps(emp.nfIbs,sv,fd.get('comp'),T.regime);if(ibx&&ibx.erro){NXN.janela('Falta configurar o IBS/CBS','<p>'+e(ibx.erro.replace('pela RQ','na ficha').replace(' Fale com a equipe para liberar a emissão.',''))+'</p><p class="help">'+(emp.rqint?'Configure em Notas fiscais → Configuração da RQ.':'Configure na ficha do cliente, em Serviços da nota fiscal → Reforma tributária.')+'</p>',[],'var(--warn)');return;}
     if(ibx){dps.cNBS=ibx.cNBS;dps.ibscbs=ibx.ibscbs;}
     if(NFS.subst){var cm=+((document.getElementById('nfsm')||{}).value||99),xd=((document.getElementById('nfsd')||{}).value||'').trim();if(cm===99&&xd.length<15){NX.toast('Descreva o motivo da substituição (mínimo de 15 caracteres).');return;}dps.subst={chave:NFS.subst.chave,cMotivo:cm,xMotivo:xd||NXN.MOTIVOS_SUBST[cm]};}
     var n={id:NX.uid(),cliente:emp.id,real:true,amb:emp.nfAmb,num:'—',chave:'',emissao:NX.today(),dhEmi:new Date().toISOString(),comp:fd.get('comp'),status:'processando',serie:'1',nDPS:prox,regime:T.regime||'SN',aliqISS:al,cTrib:dps.cTribNac,
@@ -3548,9 +3548,13 @@ var _shSOC=shell;shell=function(active,html){_shSOC(active,html);try{var a=root.
 
 /* versão nova publicada: recarrega o painel sozinho (quando ninguém estiver digitando ou com janela aberta),
    para nenhuma tela antiga continuar gravando com regras velhas */
-(function(){if(window.TVDEV===undefined){}var marca=null,chk=function(){fetch('/admin/index.html',{method:'HEAD',cache:'no-store'}).then(function(r){var v=r.headers.get('etag')||r.headers.get('last-modified')||'';if(!v)return;if(marca===null){marca=v;return;}
-  if(v!==marca){var ocupado=document.querySelector('dialog[open]')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));if(ocupado){setTimeout(chk,30000);return;}try{sessionStorage.setItem('rq_atualizou','1');}catch(_){}location.reload();}}).catch(function(){});};
-  chk();setInterval(chk,120000);})();
+(function(){var marca=null,ult=Date.now(),pronta=false;['mousemove','keydown','click','touchstart','scroll'].forEach(function(ev){addEventListener(ev,function(){ult=Date.now();},{passive:true});});
+  var seguro=function(){try{if(document.querySelector('dialog[open]'))return false;if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return false;
+    if(window.NXS&&(NXS.agendado||Object.keys(NXS.pend||{}).length))return false;if(db&&(db.notas||[]).some(function(n){return /processando|enviando/.test(n.status||'');}))return false;
+    return document.hidden||Date.now()-ult>180000;}catch(_){return false;}};
+  var recarregar=function(){if(!seguro())return;var f=(window.NXS&&NXS.fila)||Promise.resolve();f.then(function(){setTimeout(function(){if(seguro())location.reload();},1500);});};
+  var chk=function(){fetch('/admin/index.html',{method:'HEAD',cache:'no-store'}).then(function(r){var v=r.headers.get('etag')||r.headers.get('last-modified')||'';if(!v)return;if(marca===null){marca=v;return;}if(v!==marca)pronta=true;}).catch(function(){});if(pronta)recarregar();};
+  chk();setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(document.hidden&&pronta)recarregar();});})();
 /* ===================== IMPORTAR CONTROLE DO DP (planilha mensal do departamento) =====================
    Lê a planilha no navegador (nada vai para o repositório): aba CLIENTES (configuração por cliente),
    abas do mês (MMM-AA), 13º e DEMANDAS AVULSAS. Lança só o que está em aberto e configura o DP dos clientes. */

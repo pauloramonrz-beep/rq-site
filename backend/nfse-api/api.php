@@ -202,7 +202,7 @@ function montar_dps(array $emp, array $d, string $amb, int $nDPS): array {
   $serie = substr(preg_replace('/\D/', '', (string) ($d['serie'] ?? '1')) ?: '1', 0, 5);
   $id = 'DPS' . $cMun . ($tpP === 'CPF' ? '1' : '2') . str_pad($docP, 14, '0', STR_PAD_LEFT) . str_pad($serie, 5, '0', STR_PAD_LEFT) . str_pad((string) $nDPS, 15, '0', STR_PAD_LEFT);
   $reg = (string) ($T['regime'] ?? 'SN'); $op = $reg === 'MEI' ? 2 : ($reg === 'SN' ? 3 : 1);
-  if ($op === 1 && $amb === 'producao') falha(422, 'Empresas fora do Simples Nacional precisam informar IBS/CBS na nota, e isso ainda não está disponível no portal. Emita pelo Emissor Nacional enquanto isso.');
+  // Presumido/Real: o grupo IBSCBS vai quando a ficha tem os códigos; até 31/12/2026 o ADN não rejeita a nota sem ele
   $tom = $d['tomador'] ?? []; $docT = dig($tom['doc'] ?? ''); $tpT = strlen($docT) === 11 ? 'CPF' : 'CNPJ';
   if (!in_array(strlen($docT), [11, 14], true)) falha(422, 'CPF/CNPJ do tomador inválido.');
   $vServ = round((float) ($d['vServ'] ?? 0), 2); if ($vServ <= 0) falha(422, 'Informe o valor do serviço.');
