@@ -863,7 +863,7 @@ function ensureProc(){
     [['Ligar para cliente novo (onboarding)',0,'alta'],['Revisar contratos do mês',1,'media'],['Estudar mudanças da Reforma Tributária',3,'baixa']].forEach(function(x){var d=new Date();d.setDate(d.getDate()+x[1]);db.tasks.push({id:NX.uid(),tipo:'pessoal',owner:me,resp:me,titulo:x[0],data:d.toISOString().slice(0,10),status:'nao',prio:x[2],criado:t});});
     persist();}
 }
-function gerarAuto(){if(!db||!db.procT||!db.clients||!db.clients.length||window.TVDEV)return 0;limparCtAuto();var k=NX.ym()+'|'+db.clients.length+'|'+db.procT.length+'|'+JSON.stringify(db.clients.map(function(c){return c.obrig?c.obrig.length:-1;}));
+function gerarAuto(){if(!db||!db.procT||!db.clients||!db.clients.length||window.TVDEV)return 0;limparCtAuto();limparAutoPassadas();acertarResp();var k=NX.ym()+'|'+db.clients.length+'|'+db.procT.length+'|'+JSON.stringify(db.clients.map(function(c){return c.obrig?c.obrig.length:-1;}));
   if(S._genK===k)return 0;S._genK=k;var n=0,b=compMinGerar();for(var i=0;i<3;i++)n+=gerarDemandas(NX.shiftMonth(b,i),true);if(n){logEq('Demandas geradas automaticamente',n+' demanda(s), de '+NX.fcomp(b)+' a '+NX.fcomp(NX.shiftMonth(b,2)));persist();}return n;}
 function demoProc(){if(db.procDemo)return;db.procDemo=1;var prev=NX.shiftMonth(NX.ym(),-1),i=0,ks=['ok','ok','and','agu','ok','nao','ok'];
   db.tasks.forEach(function(t){if(t.tipo==='cliente'&&t.comp===prev){var k=ks[i%ks.length];t.status=k;if(k==='ok'){var d=new Date();d.setDate(d.getDate()-(i*4)%32);t.concluido=d.toISOString().slice(0,10);if(i%3===0)t.resp=db.staff[i%db.staff.length].id;}i++;}});
@@ -878,14 +878,28 @@ function limparCtAuto(){if(!db||!db.tasks)return 0;db.rqCfg=db.rqCfg||{};var n0=
     if(t.origem==='contabil'&&!t.ctTipo&&t.comp&&t.comp<ent){t.ctTipo='pendencia';t.compRef=t.comp;t.comp=ent;if(!/^Pendência/.test(t.titulo||''))t.titulo='Pendência '+NX.fcomp(t.compRef)+': '+t.titulo;mud=true;}
     if(t.venc&&(t.venc<ctMesIni()||t.venc>ctMesFim())){t.venc=ctDiaNoMes(t.venc);t.meta=t.venc;mud=true;}if(mud){m++;tlog(t,'Data ajustada para o mês atual');}});if(m)logEq('Demandas do contábil ajustadas',m+' demanda(s) com data dentro do mês atual');persist();}
   if(!db.rqCfg.semCtAuto){db.rqCfg.semCtAuto=NX.today();if(n)logEq('Demandas contábeis automáticas removidas',n+' demanda(s); o Contábil passa a lançar pelo Controle contábil');persist();}else if(n)persist();return n;}
-function compMinGerar(){return NX.shiftMonth(NX.ym(),-1);}
+/* Responsável de cada setor: Fiscal = Bruna, Departamento Pessoal = Lohana, Contábil = Roberta.
+   Setores sem dono definido ficam com a gerente (Bruna). A Kamily apoia todos os setores, sem ser dona de nenhum. Paulo não é responsável por setor. */
+function stfPor(re){return (db.staff||[]).filter(function(z){return z.ativo!==false&&re.test(String(z.nome||'').trim());})[0];}
+function respSetor(setor){var n=String(setor||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),b=stfPor(/^bruna/i),x=null;
+  if(/^contab/.test(n))x=stfPor(/^roberta/i);else if(/^departamento|^dp\b/.test(n))x=stfPor(/^lohana/i);else if(/^fiscal/.test(n))x=b;return (x||b||{}).id||'';}
+function acertarResp(){if(!db||!db.procT||!db.staff)return 0;var pa=stfPor(/^paulo/i),pid=pa&&pa.id,n=0;
+  db.procT.forEach(function(tp){var r=respSetor(tp.setor);if(r&&tp.resp!==r&&(!tp.resp||tp.resp===pid||!staffBy(tp.resp)||!db.rqCfg||!db.rqCfg.respSetores)){tp.resp=r;n++;}});
+  (db.clients||[]).forEach(function(c){if(!c.obrigResp)return;Object.keys(c.obrigResp).forEach(function(k){if(pid&&c.obrigResp[k]===pid){var tp=db.procT.filter(function(t){return t.id===k;})[0];c.obrigResp[k]=respSetor(tp&&tp.setor);n++;}});});
+  (db.tasks||[]).forEach(function(t){if(t.tipo!=='cliente'||t.status==='ok')return;if(!t.resp||t.resp===pid||!staffBy(t.resp)){var r=respSetor(t.setor);if(r&&r!==t.resp){t.resp=r;n++;}}});
+  db.rqCfg=db.rqCfg||{};var pri=!db.rqCfg.respSetores;db.rqCfg.respSetores=NX.today();if(n||pri){if(n)logEq('Responsáveis por setor acertados',n+' item(ns): Fiscal = Bruna, DP = Lohana, Contábil = Roberta; demais setores com a gerente');persist();}return n;}
+function compMinGerar(){return NX.ym();}
+/* remove as demandas que o sistema criou sozinho para competências que já passaram (o trabalho já foi entregue), se ninguém mexeu nelas */
+function limparAutoPassadas(){if(!db||!db.tasks)return 0;var ym=NX.ym(),n0=db.tasks.length;
+  db.tasks=db.tasks.filter(function(t){if(t.tipo!=='cliente'||!/^g-/.test(String(t.id))||t.status!=='nao'||!t.comp||t.comp>=ym||String(t.criado||'')<'2026-12-28')return true;var lg=t.log||[];return !(lg.length<=1&&(!lg[0]||lg[0].ev==='Demanda criada automaticamente'));});
+  var n=n0-db.tasks.length;if(n){logEq('Demandas automáticas de competências passadas removidas',n+' demanda(s) que o sistema tinha criado sozinho e ninguém iniciou');persist();}return n;}
 function gerarDemandas(comp,silent){var n=0,pul=0;
   if(comp<compMinGerar()){if(!silent)NX.toast('Não gero demandas para competências passadas ('+NX.fcomp(comp)+'). A mais antiga permitida é '+NX.fcomp(compMinGerar())+'.');return 0;}
   var ja={};db.tasks.forEach(function(t){if(t.tipo==='cliente'&&t.tpl)ja[t.cliente+'|'+t.tpl+'|'+t.comp]=1;});
   db.clients.forEach(function(c){if(c.ativo===false)return;var ini='';try{ini=ctInicio(c);}catch(_){}if(ini&&comp<ini)return;
     obrigDoCliente(c).forEach(function(tp){if(!aplica(tp,comp)||ehSetorContabil(tp.setor))return;
     if(ja[c.id+'|'+tp.id+'|'+comp])return;ja[c.id+'|'+tp.id+'|'+comp]=1;
-    var vm=tp.mesmoMes?comp:nextMonth(comp);db.tasks.push({id:'g-'+c.id+'-'+tp.id+'-'+comp,tipo:'cliente',cliente:c.id,tpl:tp.id,titulo:tp.titulo,setor:tp.setor,comp:comp,meta:dayIn(vm,tp.meta),venc:dayIn(vm,tp.venc),multa:tp.multa,resp:(c.obrigResp&&c.obrigResp[tp.id])||tp.resp,status:'nao',prio:tp.multa?'alta':'media',criado:NX.today(),log:[{em:new Date().toISOString(),ev:'Demanda criada automaticamente',por:'Sistema'}]});n++;});});
+    var vm=tp.mesmoMes?comp:nextMonth(comp);db.tasks.push({id:'g-'+c.id+'-'+tp.id+'-'+comp,tipo:'cliente',cliente:c.id,tpl:tp.id,titulo:tp.titulo,setor:tp.setor,comp:comp,meta:dayIn(vm,tp.meta),venc:dayIn(vm,tp.venc),multa:tp.multa,resp:(c.obrigResp&&c.obrigResp[tp.id])||respSetor(tp.setor)||tp.resp,status:'nao',prio:tp.multa?'alta':'media',criado:NX.today(),log:[{em:new Date().toISOString(),ev:'Demanda criada automaticamente',por:'Sistema'}]});n++;});});
   if(!silent){persist();NX.toast(n+' demanda(s) criada(s) para '+NX.fcomp(comp)+'.');}return n;}
 function tlog(t,ev){t.log=t.log||[];t.log.push({em:new Date().toISOString(),ev:ev,por:S.user?S.user.nome:'Sistema'});}
 function setStatus(t,k,why){if(t.status===k)return;var ant=t.status;t.status=k;if(t.ctEtapa||t.ctBal)try{ctEtapaDaDemanda(t,k,ant);}catch(_){}if(k==='ok'){t.concluido=NX.today();if(t.rodando&&typeof tParar==='function')tParar(t);}else delete t.concluido;tlog(t,'Status: '+stInfo(k)[1]+(why?' ('+why+')':''));}
