@@ -3357,7 +3357,11 @@ var SOC_TIPOS={
 var SOC_PRECOS={'BPO Prata':990,'BPO Ouro':1290,'BPO Diamante':1590,'Certificado digital':199,'Abertura de empresa':'','Alteração contratual':'','Baixa de empresa':'','Regularização empresarial':'','Registro de marca':'','IRPF':''};
 var SOC_SERV={'Abertura de empresa':'abertura','Alteração contratual':'alteracao','Baixa de empresa':'baixa','Regularização empresarial':'regularizacao'};
 var SOC={f:'and',tipo:'',q:'',imp:0,pub:0};
-function socDb(){db.aberturas=db.aberturas||[];db.abertCfg=db.abertCfg||{};db.aberturas.forEach(function(p){if(p.tipo!=='regularizacao'||p.etRegV2)return;var T=SOC_TIPOS.regularizacao,mexeu=(p.etapas||[]).slice(1).some(function(x){return x.sit&&x.sit!=='fazer';});p.etRegV2=1;if(mexeu)return;
+function socDb(){db.aberturas=db.aberturas||[];db.abertCfg=db.abertCfg||{};db.aberturas.forEach(function(p){if(p.tipoV2||p.tipo!=='abertura'||!p.lead)return;p.tipoV2=1;var l=((db.crm||{}).leads||[]).filter(function(x){return x.id===p.lead;})[0];if(!l)return;var ts=socTiposLead(l);if(!ts.length||ts.indexOf('abertura')>-1)return;
+  var mexeu=(p.etapas||[]).slice(1).some(function(x){return x.sit&&x.sit!=='fazer';});if(mexeu)return;var nt=ts[0],T=SOC_TIPOS[nt],e1=(p.etapas||[])[0];p.tipo=nt;p.etRegV2=1;
+  p.etapas=T.etapas.map(function(x,i){return i===0&&e1?e1:{id:NX.uid(),nome:x[0],dias:x[1],sit:'fazer',concl:'',recado:''};});(p.hist=p.hist||[]).push({em:new Date().toISOString(),por:'Sistema',ev:'Tipo corrigido para '+T.nome+' conforme o serviço do lead'});
+  var tk=socTarefa(p);if(tk)tk.titulo=String(tk.titulo||'').replace(/^Abertura de empresa|^Abertura/,T.nome);setTimeout(function(){try{socPublicar(p);}catch(_){}},50);if(!S._socMig){S._socMig=1;setTimeout(function(){persist();},0);}});
+db.aberturas.forEach(function(p){if(p.tipo!=='regularizacao'||p.etRegV2)return;var T=SOC_TIPOS.regularizacao,mexeu=(p.etapas||[]).slice(1).some(function(x){return x.sit&&x.sit!=='fazer';});p.etRegV2=1;if(mexeu)return;
   var e1=(p.etapas||[])[0];p.etapas=T.etapas.map(function(x,i){return i===0&&e1?e1:{id:NX.uid(),nome:x[0],dias:x[1],sit:'fazer',concl:'',recado:''};});(p.hist=p.hist||[]).push({em:new Date().toISOString(),por:'Sistema',ev:'Etapas atualizadas para o passo a passo da regularização'});if(!S._socMig){S._socMig=1;setTimeout(function(){persist();},0);}});db.aberturas.forEach(function(p){if(p.etapas&&p.etapas[0]&&p.etapas[0].nome!==SOC_ET1)p.etapas[0].nome=SOC_ET1;});return db.aberturas;}
 function socAtivos(){return socDb().filter(function(p){return !p.excluido;});}
 function socSit(k){return SOC_SIT.filter(function(x){return x[0]===k;})[0]||SOC_SIT[0];}
@@ -3399,9 +3403,11 @@ function socCriar(d,lead){var T=SOC_TIPOS[d.tipo];if(!T)return null;var p={id:NX
   if(lead){crmAtiv(lead,'Societário',T.curto+' iniciada no Societário · responsável: '+((staffBy(p.resp)||{}).nome||''));}
   logEq('Novo processo societário',T.curto+' · '+p.empresa,p.cliente||null);return p;}
 /* processos a partir do lead (sem duplicar) */
-function socDoLead(l){var tipos=[];(l.servicos||[]).forEach(function(s){var k=SOC_SERV[s.nome];if(k&&tipos.indexOf(k)<0)tipos.push(k);});if(!tipos.length)tipos=['abertura'];
+function socTipoServ(nome){nome=String(nome||'');if(SOC_SERV[nome])return SOC_SERV[nome];var n=nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return /regulariz/.test(n)?'regularizacao':/baixa|encerra/.test(n)?'baixa':/altera/.test(n)?'alteracao':/abert|constitu/.test(n)?'abertura':'';}
+function socTiposLead(l){var tipos=[];(l.servicos&&l.servicos.length?l.servicos.map(function(s){return s.nome;}):String(l.servico||'').split(/\s*[+\/,]\s*/)).forEach(function(nm){var k=socTipoServ(nm);if(k&&tipos.indexOf(k)<0)tipos.push(k);});return tipos;}
+function socDoLead(l){var tipos=socTiposLead(l);if(!tipos.length)tipos=['abertura'];
   var ja=socDoLeadLista(l).map(function(p){return p.tipo;}),novos=[];
-  tipos.forEach(function(k){if(ja.indexOf(k)>-1)return;var sv=(l.servicos||[]).filter(function(s){return SOC_SERV[s.nome]===k;})[0];
+  tipos.forEach(function(k){if(ja.indexOf(k)>-1)return;var sv=(l.servicos||[]).filter(function(s){return socTipoServ(s.nome)===k;})[0];
     var p=socCriar({tipo:k,empresa:l.empresa||l.nome,cnpj:l.doc&&String(l.doc).replace(/\D/g,'').length===14?l.doc:'',cliente:l.clienteId||'',valor:sv?sv.valor:0,contato:l.nome,tel:l.tel,email:l.email,cidade:l.cidade},l);if(p)novos.push(p);});
   if(novos.length){persist();novos.forEach(socPublicar);NX.toast(novos.length+' processo(s) criado(s) no Societário.');}return novos;}
 function socTag(k){var T=SOC_TIPOS[k]||{};return '<span class="tag" style="background:'+T.bg+';color:'+T.cor+'">'+e(T.curto||k)+'</span>';}
@@ -3928,7 +3934,7 @@ var _shSEC=shell;shell=function(active,html){var sd0=root.querySelector('.side')
 /* mantém a posição da página quando a mesma tela é redesenhada (concluir demanda, abrir/fechar grupo, filtros…) */
 var _shPos=shell,_shUlt='';shell=function(active,html){var k=active+'|'+location.hash,mesma=k===_shUlt,y=window.scrollY||document.documentElement.scrollTop||0;
   if(mesma){var h=document.documentElement.scrollHeight;document.body.style.minHeight=h+'px';}
-  _shPos(active,html);_shUlt=k;
+  _shPos(active,html);_shUlt=k;try{var sa=document.querySelector('a.nav[href="#/societario"]');if(sa&&!sa.querySelector('.cnt')){var sn=socAtivos().filter(function(p){return !socConcluido(p);}).length;if(sn)sa.insertAdjacentHTML('beforeend','<span class="cnt">'+sn+'</span>');}}catch(_){}
   if(mesma){window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);document.body.style.minHeight='';});}};
 
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('#agcfg');if(b){ev.preventDefault();agCfgDlg();}});
