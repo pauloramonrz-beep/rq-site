@@ -901,13 +901,14 @@ function compFaixa(comp){var ent=compMinGerar(),mesEnt=NX.shiftMonth(comp,1),ago
 function compMinGerar(){return NX.shiftMonth(NX.ym(),-1);}
 /* remove as demandas que o sistema criou sozinho para competências que já passaram (o trabalho já foi entregue), se ninguém mexeu nelas */
 function limparAutoPassadas(){if(!db||!db.tasks)return 0;var ym=NX.ym(),n0=db.tasks.length;
-  db.tasks=db.tasks.filter(function(t){if(t.tipo!=='cliente'||!/^g-/.test(String(t.id))||t.status!=='nao'||!t.comp||t.comp>=compMinGerar()||String(t.criado||'')<'2026-12-28')return true;var lg=t.log||[];return !(lg.length<=1&&(!lg[0]||lg[0].ev==='Demanda criada automaticamente'));});
+  db.tasks=db.tasks.filter(function(t){if(t.tipo!=='cliente'||!/^g-/.test(String(t.id))||t.status!=='nao'||!t.comp||String(t.criado||'')<'2026-12-28')return true;var lg=t.log||[];if(!(lg.length<=1&&(!lg[0]||lg[0].ev==='Demanda criada automaticamente')))return true;
+    if(t.comp<compMinGerar()||t.comp>NX.ym())return false;if(t.setor==='Departamento Pessoal'){var c=cli(t.cliente);if(!c||!c.dpCfg)return false;}return true;});
   var n=n0-db.tasks.length;if(n){logEq('Demandas automáticas de competências passadas removidas',n+' demanda(s) que o sistema tinha criado sozinho e ninguém iniciou');persist();}return n;}
 function gerarDemandas(comp,silent){var n=0,pul=0;
   if(comp<compMinGerar()){if(!silent)NX.toast('Não gero demandas para competências passadas ('+NX.fcomp(comp)+'). A mais antiga permitida é '+NX.fcomp(compMinGerar())+'.');return 0;}
   var ja={};db.tasks.forEach(function(t){if(t.tipo==='cliente'&&t.tpl)ja[t.cliente+'|'+t.tpl+'|'+t.comp]=1;});
   db.clients.forEach(function(c){if(c.ativo===false)return;var ini='';try{ini=ctInicio(c);}catch(_){}if(ini&&comp<ini)return;
-    obrigDoCliente(c).forEach(function(tp){if(!aplica(tp,comp)||ehSetorContabil(tp.setor))return;
+    obrigDoCliente(c).forEach(function(tp){if(!aplica(tp,comp)||ehSetorContabil(tp.setor)||(tp.setor==='Departamento Pessoal'&&!c.dpCfg))return;
     if(ja[c.id+'|'+tp.id+'|'+comp])return;ja[c.id+'|'+tp.id+'|'+comp]=1;
     var vm=tp.mesmoMes?comp:nextMonth(comp);db.tasks.push({id:'g-'+c.id+'-'+tp.id+'-'+comp,tipo:'cliente',cliente:c.id,tpl:tp.id,titulo:tp.titulo,setor:tp.setor,comp:comp,meta:dayIn(vm,tp.meta),venc:dayIn(vm,tp.venc),multa:tp.multa,resp:(c.obrigResp&&c.obrigResp[tp.id])||respSetor(tp.setor)||tp.resp,status:'nao',prio:tp.multa?'alta':'media',criado:NX.today(),log:[{em:new Date().toISOString(),ev:'Demanda criada automaticamente',por:'Sistema'}]});n++;});});
   if(!silent){persist();NX.toast(n+' demanda(s) criada(s) para '+NX.fcomp(comp)+'.');}return n;}
@@ -3555,6 +3556,8 @@ function dpLer(file){return NXR.lib().then(function(X){return file.arrayBuffer()
   cl.slice(hi+1).forEach(function(r){if(!String(r[0]).trim())return;out.clientes.push({nome:String(r[0]).trim(),resp:dpNorm(r[1]),controle:dpNorm(r[2])==='SIM',flags:{adi:dpNorm(r[3])==='SIM',vt:dpNorm(r[4])==='SIM',folha:dpNorm(r[5])==='SIM',fgts:dpNorm(r[6])==='SIM',inss:dpNorm(r[7])==='SIM',int:dpNorm(r[8])==='SIM'}});});
   wb.SheetNames.forEach(function(n){var mm=n.match(/^(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)-(\d\d)$/i);if(!mm)return;var R=A(n),cd=dpData(R[1]&&R[1][1]),comp=cd?cd.slice(0,7):('20'+mm[2]+'-'+String(['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'].indexOf(mm[1].toUpperCase())+1).padStart(2,'0'));
     var pz=R[2]||[],linhas=[];R.slice(7).forEach(function(r){var nm=String(r[0]||'').trim();if(!nm||/^(CLIENTE|TOTAL)/i.test(nm))return;linhas.push({nome:nm,resp:dpNorm(r[1]),r:r});});out.meses.push({aba:n,comp:comp,prazo:pz,linhas:linhas});});
+  out.dec13=[];wb.SheetNames.filter(function(n){return /^13/.test(n);}).forEach(function(n){var R=A(n),hi2=R.findIndex(function(r){return dpNorm(r[0])==='CLIENTE';}),ano=(String(n).match(/(\d\d)\s*$/)||[])[1]||(String((R[0]||[])[0]).match(/(20\d\d)/)||[])[1];if(hi2<0||!ano)return;ano=ano.length===2?'20'+ano:ano;
+    R.slice(hi2+2).forEach(function(r){if(!String(r[0]).trim())return;out.dec13.push({ano:ano,nome:String(r[0]).trim(),s1:dpSt(r[2]),s2:dpSt(r[4])});});});
   var av=A('DEMANDAS AVULSAS'),ai=av.findIndex(function(r){return /SOLICITADO/i.test(dpNorm(r[0]));});
   av.slice(ai+1).forEach(function(r){if(!String(r[1]).trim())return;out.avulsas.push({sol:dpData(r[0]),nome:String(r[1]).trim(),func:String(r[2]||'').trim(),tipo:String(r[3]||'').trim(),prazo:dpData(r[4]),st:dpSt(r[6]),resp:dpNorm(r[8]),obs:String(r[9]||'').trim()});});
   return out;});});}
@@ -3613,6 +3616,12 @@ function dpAplicar(P){var L=P.L,criados=0,conf=0,agora=new Date().toISOString(),
     if(na)t.na=1;if(t.status==='ok')t.concluido=n.conc||n.venc;db.tasks.push(t);tem[key]=t;if(!na&&n.st!=='ok')criados++;});
   P.avs.forEach(function(a){var cid=IDP.map['AV|'+a.nome];if(!cid)return;var id='dpav-'+cid+'-'+(a.sol||'')+'-'+dpNorm(a.obs).slice(0,24).replace(/ /g,'');if(db.tasks.some(function(t){return t.id===id;}))return;var v=a.prazo||NX.today();
     db.tasks.push({id:id,tipo:'cliente',cliente:cid,tpl:'dpav',titulo:(a.tipo&&!/^OUTROS$/i.test(a.tipo)?a.tipo.charAt(0)+a.tipo.slice(1).toLowerCase()+': ':'')+(a.obs||'Demanda avulsa do DP')+(a.func?' · '+a.func:''),setor:DP_SET,comp:compMinGerar(),meta:v,venc:v,multa:false,resp:L.id,status:a.st==='and'?'and':'nao',prio:'media',criado:a.sol||NX.today(),origem:'planilha-dp',log:[{em:agora,ev:'Demanda avulsa importada da planilha do DP',por:me}]});criados++;});
+  /* 13º salário: o que a planilha já resolveu entra como resolvido, para o sistema não recriar */
+  var t13=db.procT.filter(function(tp){return tp.setor===DP_SET&&/13/.test(tp.titulo||'');});
+  (IDP.dados.dec13||[]).forEach(function(d){var cid=IDP.map[d.nome];if(!cid||!cids[cid])return;t13.forEach(function(tp){var par=/2/.test(tp.titulo.replace(/13/,''))?d.s2:d.s1,comp=NX.shiftMonth(d.ano+'-'+String(tp.mes||12).padStart(2,'0'),-1);if(!par||par==='nao'||par==='and')return;
+    var id='g-'+cid+'-'+tp.id+'-'+comp;db.tasks=db.tasks.filter(function(t){return !(t.id===id&&t.status==='nao');});if(db.tasks.some(function(t){return t.id===id;}))return;
+    db.tasks.push({id:id,tipo:'cliente',cliente:cid,tpl:tp.id,titulo:tp.titulo+(par==='na'?' (não se aplica)':''),setor:DP_SET,comp:comp,meta:dayIn(nextMonth(comp),tp.venc),venc:dayIn(nextMonth(comp),tp.venc),multa:false,resp:L.id,status:'ok',concluido:dayIn(nextMonth(comp),tp.venc),prio:'media',criado:NX.today(),origem:'planilha-dp',na:par==='na'?1:undefined,log:[{em:agora,ev:'Importada da planilha do DP (13º)',por:me}]});});});
+  P.cls.forEach(function(pc){var c=cli(IDP.map[pc.nome]);if(c)c.dpCfg=NX.today();});
   S._genK='';logEq('Importou o controle do DP',criados+' demanda(s) em aberto, '+conf+' configuração(ões) de cliente acertada(s); responsável '+L.nome);persist();
   NX.toast(criados+' demanda(s) do DP lançada(s) para '+L.nome+' e '+conf+' configuração(ões) acertada(s).');IDP.dados=null;IDP.arq='';location.hash='#/processos';}
 
