@@ -127,9 +127,10 @@ function push(db){var L=linhas(db),old=NXS.snap,ops=[];
         if(NXS.modo==='cliente'&&k==='files'&&!prev[id]&&row.setor!=='Enviados pelo cliente')row.setor='Enviados pelo cliente';
         var novo=!prev[id],q;
         if(k==='lgpd'){row=novo?Object.assign(lgToRow(db.lgpd.filter(function(x){return x.id===id;})[0],true)):row;q=novo?sb().from(t).insert(row):sb().from(t).update(row).eq('id',id);}
-        else if(k==='clients'){q=novo?sb().from(t).insert(row):sb().from(t).update(omit(row,['id'])).eq('id',id);}
-        else q=novo?sb().from(t).insert(row):sb().from(t).update(omit(row,['id'])).eq('id',id);
-        ops.push(q.then(function(r){if(!chk(r,'gravar '+k)){old[k]=old[k]||{};old[k][id]=s;}}));});
+        else q=novo?sb().from(t).insert(row):sb().from(t).update(omit(row,['id'])).eq('id',id).select('id');
+        /* update barrado pela permissão do banco não dá erro: volta 0 linhas. Trata como erro para não fingir que salvou */
+        ops.push(q.then(function(r){if(r&&!r.error&&!novo&&k!=='lgpd'&&Array.isArray(r.data)&&!r.data.length)r={error:{message:'seu usuário não tem permissão para alterar este registro. Nada foi salvo.'}};
+          if(!chk(r,'gravar '+(k==='clients'?'ficha do cliente':k))){old[k]=old[k]||{};old[k][id]=s;}}));});
       Object.keys(prev).forEach(function(id){if(cur[id])return;
         if(k==='notas'){if(window.console)console.warn('RQ: notas fiscais nunca são apagadas do banco ('+id+').');return;}
         var q;if(k==='clients')q=sb().from(t).update({ativo:false}).eq('id',id);
