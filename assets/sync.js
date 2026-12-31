@@ -13,7 +13,7 @@ var data=function(s){return /^\d{4}-\d{2}-\d{2}/.test(String(s||''))?String(s).s
 var comp=function(s){return /^\d{4}-\d{2}$/.test(String(s||''))?s:null;};
 var SETORES=['Fiscal','Departamento Pessoal','Contábil','Financeiro','Societário','Certidões','Notas fiscais','Enviados pelo cliente','Administrativo (interno)'];
 var ESTADO=['tasks','procT','servicos','meetings','contab','obligations','avisos','notifCfg','lgpdCfg','catV','procDemo','agendaSeeded','office_pastas','folders','pastas','contratoModelo','gcalClientId','contratoCopia','revalDAS1','finRqint','crm','onb','mkt','segRev','consult','rqcV','rqHon','rqCfg','aberturas','abertCfg'];
-function chk(r,ctx){if(r&&r.error){NXS.erros++;console.error('[sync]',ctx,r.error);NXS.ultimo=ctx+': '+r.error.message;if(window.NX&&NX.toast&&NXS.erros<4)NX.toast('Não foi possível salvar ('+ctx+'). '+r.error.message);return true;}return false;}
+function chk(r,ctx){if(r&&r.error){NXS.erros++;console.error('[sync]',ctx,r.error);NXS.ultimo=ctx+': '+r.error.message;var ag=Date.now();if(window.NX&&NX.toast&&(!NXS._tAv||ag-NXS._tAv>4000)){NXS._tAv=ag;NX.toast('Não foi possível salvar ('+ctx+'). '+r.error.message);}return true;}return false;}
 
 /* ---------- mapeamentos ---------- */
 function fileFromRow(r,interno){var m=r.meta||{};return Object.assign({},m,{id:r.id,cliente:interno?undefined:r.empresa_id,setor:r.setor,tipo:r.tipo,titulo:r.titulo,comp:r.competencia||m.comp||'',venc:r.vencimento||'',valor:r.valor!=null?+r.valor:(m.valor||0),status:r.status||m.status,nome:r.nome_arquivo||m.nome||r.titulo,size:r.tamanho||m.size||0,storage_path:r.storage_path,criado:m.criado||String(r.enviado_em).slice(0,10),deleted:r.excluido_em?(m.deleted||r.excluido_em):undefined,visto:!!r.visto_em||!!m.visto,visto_em:r.visto_em});}
