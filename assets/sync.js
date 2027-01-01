@@ -130,7 +130,7 @@ function push(db){var L=linhas(db),old=NXS.snap,ops=[];
         if(k==='lgpd'){row=novo?Object.assign(lgToRow(db.lgpd.filter(function(x){return x.id===id;})[0],true)):row;q=novo?sb().from(t).insert(row):sb().from(t).update(row).eq('id',id);}
         else if(k==='clients'&&!novo){var ks=Object.keys(row);q=sb().from(t).select(ks.join(',')).eq('id',id).maybeSingle().then(function(cur){
             /* ficha alterada por outra pessoa desde a última sincronização: junta as duas versões campo a campo em vez de sobrescrever */
-            if(cur&&!cur.error&&cur.data&&prev[id]&&canon(cur.data)!==canon(JSON.parse(prev[id]))){row=merge3(JSON.parse(prev[id]),row,cur.data);s=S(row);NXS.mesclou=true;}
+            var base=null;try{base=prev[id]&&prev[id]!=='~'?JSON.parse(prev[id]):null;}catch(x){}if(base&&cur&&!cur.error&&cur.data&&canon(cur.data)!==canon(base)){row=merge3(base,row,cur.data);s=S(row);NXS.mesclou=true;}
             return sb().from(t).update(omit(row,['id'])).eq('id',id).select('id');});}
         else q=novo?sb().from(t).insert(row):sb().from(t).update(omit(row,['id'])).eq('id',id).select('id');
         /* update barrado pela permissão do banco não dá erro: volta 0 linhas. Trata como erro para não fingir que salvou */
