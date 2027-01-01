@@ -3704,16 +3704,16 @@ EX.cnd=function(){var all=myClients().filter(cliAtivo).slice().sort(function(a,b
       '<label>Verificado em<input type="date" name="verificado" value="'+e(d.verificado||t)+'"></label><label>Validade das certidões<input type="date" name="validade" value="'+e(d.validade||'')+'"></label><label style="grid-column:1/-1">Observação<input name="obs" value="'+e(d.obs||'')+'" placeholder="Ex.: débito de ISS 08/2026 em parcelamento"></label></div>',
     function(fd){CNDO.forEach(function(o){d[o[0]]=fd.get(o[0])||'';});d.verificado=fd.get('verificado')||t;d.validade=fd.get('validade')||'';d.obs=String(fd.get('obs')||'').trim();d.geral=cndGeral(d);c.trib=T;logEq('Atualizou CND',(c.fantasia||c.nome)+' · '+(d.geral||'—'),c.id);persist();EX.cnd();return true;});};});};
 /* IBS/CBS para todos (desde 01/2027): completa CNAE pela Receita (BrasilAPI), serviços da nota pelo CNAE e os códigos da tabela oficial (Anexo VIII) */
-window.RQ_ibsTodos=function(cb){var cs=db.clients.filter(cliAtivo),i=0,rel={cnae:0,serv:0,ibs:0,semServ:[],semCod:[]};
-  var prox=function(){if(i>=cs.length){persist();logEq('Preencheu IBS/CBS de todos os clientes','CNAE '+rel.cnae+' · serviços '+rel.serv+' · códigos '+rel.ibs,null);if(cb)cb(rel);return;}var c=cs[i++],doc=String(c.doc||'').replace(/\D/g,'');
-    var seguir=function(espera){if(!(c.nfServ||[]).length){var sv=(c.trib||{}).lc116?[(c.trib||{}).lc116]:NX.servPorCnae((c.cnae||'')+','+(c.cnaes||''));if(sv.length){c.nfServ=sv;rel.serv++;}}
-      if(!(c.nfServ||[]).length)rel.semServ.push(c.codigo+' '+(c.fantasia||c.nome));
-      var cfg=c.nfIbs=c.nfIbs||{modo:'auto',serv:{}};cfg.serv=cfg.serv||{};if(cfg.modo==='nao')cfg.modo='auto';
-      (c.nfServ||[]).forEach(function(k){var cur=cfg.serv[k]||{},cd=NX.ibsCodigos(cfg,k);if(cd.nbs.length===9&&cd.ind.length===6&&cd.cct.length===6){if(cur.nbs!==cd.nbs||cur.ind!==cd.ind||cur.cct!==cd.cct){cfg.serv[k]={nbs:cd.nbs,ind:cd.ind,cct:cd.cct};rel.ibs++;}}else rel.semCod.push(c.codigo+' '+k);});
-      setTimeout(prox,espera||0);};
-    if(!c.cnae&&doc.length===14){fetch('https://brasilapi.com.br/api/cnpj/v1/'+doc).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.cnae_fiscal){c.cnae=String(j.cnae_fiscal);c.cnaes=(j.cnaes_secundarios||[]).map(function(x){return x.codigo;}).filter(function(x){return x&&x!==0;}).join(',');rel.cnae++;}seguir(1200);}).catch(function(){seguir(1200);});}
-    else seguir(0);};
-  prox();};
+window.RQ_ibsTodos=async function(){var cs=db.clients.filter(cliAtivo),rel={cnae:0,serv:0,ibs:0,semServ:[],semCod:[],erros:[]};window._ibsProg=rel;
+  var busca=async function(doc,n){var urls=['https://brasilapi.com.br/api/cnpj/v1/'+doc,'https://minhareceita.org/'+doc];for(var t=0;t<4;t++){try{var r=await fetch(urls[(n+t)%2]);if(r.ok)return await r.json();}catch(x){}}return null;};
+  for(var n=0;n<cs.length;n++){var c=cs[n];rel.i=n+1;try{var doc=String(c.doc||'').replace(/\D/g,'');
+    if(!c.cnae&&doc.length===14){var j=await busca(doc,n);if(j&&j.cnae_fiscal){c.cnae=String(j.cnae_fiscal);c.cnaes=(j.cnaes_secundarios||[]).map(function(x){return x.codigo;}).filter(function(x){return x&&x!==0;}).join(',');rel.cnae++;}}
+    if(!(c.nfServ||[]).length){var sv=(c.trib||{}).lc116?[(c.trib||{}).lc116]:NX.servPorCnae((c.cnae||'')+','+(c.cnaes||''));if(sv.length){c.nfServ=sv;rel.serv++;}}
+    if(!(c.nfServ||[]).length)rel.semServ.push(c.codigo+' '+(c.fantasia||c.nome)+' (CNAE '+(c.cnae||'?')+')');
+    var cfg=c.nfIbs=c.nfIbs||{modo:'auto',serv:{}};cfg.serv=cfg.serv||{};if(cfg.modo==='nao')cfg.modo='auto';
+    (c.nfServ||[]).forEach(function(k){var cur=cfg.serv[k]||{},cd=NX.ibsCodigos(cfg,k);if(cd.nbs.length===9&&cd.ind.length===6&&cd.cct.length===6){if(cur.nbs!==cd.nbs||cur.ind!==cd.ind||cur.cct!==cd.cct){cfg.serv[k]={nbs:cd.nbs,ind:cd.ind,cct:cd.cct};rel.ibs++;}}else rel.semCod.push(c.codigo+' '+k);});
+  }catch(x){rel.erros.push(c.codigo+': '+x.message);}}
+  persist();logEq('Preencheu IBS/CBS de todos os clientes','CNAE '+rel.cnae+' · serviços '+rel.serv+' · códigos '+rel.ibs,null);rel.fim=1;return rel;};
 NAVOK.cnd=1;NAV_NOVOS.push(['cnd','Controle de CND',null]);
 /* ===================== PAINEL CONTÁBIL DA DIRETORIA (balanço, lançamentos, documentação, Open Finance) ===================== */
 function contabDirView(){db.rqCfg=db.rqCfg||{};var G=db.rqCfg.contabDir=db.rqCfg.contabDir||{ref:NX.shiftMonth(NX.ym(),-1),atencao:''};
