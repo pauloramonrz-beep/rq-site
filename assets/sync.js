@@ -82,6 +82,7 @@ var S=function(x){return JSON.stringify(x);};
 function _obj(x){return x&&typeof x==='object'&&!Array.isArray(x);}
 function _ids(a){return Array.isArray(a)&&a.length>0&&a.every(function(x){return _obj(x)&&x.id!=null;});}
 function _mapa(a){var m={};(a||[]).forEach(function(x){if(_obj(x)&&x.id!=null)m[x.id]=x;});return m;}
+function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().filter(function(k){return v[k]!==undefined;}).map(function(k){return JSON.stringify(k)+':'+canon(v[k]);}).join(',')+'}';return JSON.stringify(v===undefined?null:v);}
 function merge3(b,l,s){
   if(S(l)===S(b))return s; if(S(s)===S(b)||s===undefined)return l; if(S(l)===S(s))return l;
   if(Array.isArray(l)&&Array.isArray(s)&&(_ids(l)||_ids(s))){var bm=_mapa(b),lm=_mapa(l),out=[],vis={};
@@ -127,6 +128,10 @@ function push(db){var L=linhas(db),old=NXS.snap,ops=[];
         if(NXS.modo==='cliente'&&k==='files'&&!prev[id]&&row.setor!=='Enviados pelo cliente')row.setor='Enviados pelo cliente';
         var novo=!prev[id],q;
         if(k==='lgpd'){row=novo?Object.assign(lgToRow(db.lgpd.filter(function(x){return x.id===id;})[0],true)):row;q=novo?sb().from(t).insert(row):sb().from(t).update(row).eq('id',id);}
+        else if(k==='clients'&&!novo){var ks=Object.keys(row);q=sb().from(t).select(ks.join(',')).eq('id',id).maybeSingle().then(function(cur){
+            /* ficha alterada por outra pessoa desde a última sincronização: junta as duas versões campo a campo em vez de sobrescrever */
+            if(cur&&!cur.error&&cur.data&&prev[id]&&canon(cur.data)!==canon(JSON.parse(prev[id]))){row=merge3(JSON.parse(prev[id]),row,cur.data);s=S(row);NXS.mesclou=true;}
+            return sb().from(t).update(omit(row,['id'])).eq('id',id).select('id');});}
         else q=novo?sb().from(t).insert(row):sb().from(t).update(omit(row,['id'])).eq('id',id).select('id');
         /* update barrado pela permissão do banco não dá erro: volta 0 linhas. Trata como erro para não fingir que salvou */
         ops.push(q.then(function(r){if(r&&!r.error&&!novo&&k!=='lgpd'&&Array.isArray(r.data)&&!r.data.length)r={error:{message:'seu usuário não tem permissão para alterar este registro. Nada foi salvo.'}};

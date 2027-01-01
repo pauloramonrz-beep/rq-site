@@ -30,7 +30,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/assets/ibs-anexo8.js?v=202701011530"></script><script src="/assets/store.js?v=202701011530"></script>
 <script src="/assets/auth.js?v=202612222310"></script>
-<script src="/assets/sync.js?v=202612311240"></script>
+<script src="/assets/sync.js?v=202701011620"></script>
 <script src="/assets/explorer.js?v=202612222310"></script>
 <script src="/assets/fin-export.js?v=202612222310"></script>
 <script src="/assets/blog.js?v=202612222310"></script>
@@ -42,7 +42,10 @@
 <script src="/assets/relatorios.js?v=202612222310"></script>
 <script src="/assets/nfse.js?v=202612221530"></script>
 <script src="/assets/clicksign.js?v=202612222310"></script>
-<script>
+<script>window.RQ_sujo=0;document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.closest&&t.closest('form')&&!t.closest('dialog'))window.RQ_sujo=Date.now();},true);document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.closest&&t.closest('form')&&!t.closest('dialog'))window.RQ_sujo=Date.now();},true);
+document.addEventListener('submit',function(){window.RQ_sujo=0;},true);window.addEventListener('hashchange',function(){window.RQ_sujo=0;});
+window.RQ_podeAtualizar=function(){if(document.querySelector('dialog[open]'))return false;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return false;if(window.RQ_sujo&&Date.now()-window.RQ_sujo<30*60000)return false;return true;};
+
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
 try{S.user=JSON.parse(sessionStorage.getItem('nx_staff')||'null');}catch(x){}if(S.user&&!S.user.real&&!/[?&]demo=1/.test(location.search)&&window.NXA&&NXA.ok)S.user=null;if(S.user&&S.user.real){NX.realMode=true;NX.useKey('rqs_real_'+S.user.id);}
@@ -84,7 +87,7 @@ function abrirReal(){loginBox('<h1>Painel da equipe</h1><p class="help">Carregan
     if(!staffBy(S.user.id)){loginBox('<h1>Acesso não liberado</h1><p class="help">Seu usuário não está ativo na equipe.</p>');return;}
     var novo=!db.procT;ensureProc();if(novo)db.tasks=db.tasks.filter(function(t){return t.tipo==='cliente';});persist();render();
   }).catch(function(err){loginBox('<h1>Erro ao carregar</h1><p class="help" style="font-size:15px;color:var(--ink)">'+e(String(err.message||err))+'</p><button class="btn b-blue" onclick="location.reload()">Tentar de novo</button>');});}
-window.addEventListener('focus',function(){if(S.user&&S.user.real&&NXS.modo&&!document.querySelector('dialog[open]')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))NXS.atualizar(function(){render();});});
+window.addEventListener('focus',function(){if(S.user&&S.user.real&&NXS.modo&&RQ_podeAtualizar())NXS.atualizar(function(){render();});});
 function trocaObrig(u){return !!(u&&u.user_metadata&&u.user_metadata.trocar_senha);}
 function telaSenhaNova(tipo){loginBox('<h1>'+(tipo==='recovery'?'Nova senha':tipo==='trocar'?'Crie sua senha pessoal':'Crie sua senha')+'</h1><p class="help" style="font-size:15px;color:var(--ink)">'+(tipo==='trocar'?'Você entrou com uma senha provisória definida pelo administrador. Crie agora uma senha só sua. ':'')+'Use pelo menos 8 caracteres. Evite reutilizar senhas de outros serviços.</p><form id="nsf"><label>Nova senha<input type="password" id="ns1" minlength="8" required autocomplete="new-password"></label><label>Repita a senha<input type="password" id="ns2" minlength="8" required autocomplete="new-password"></label><button class="btn b-blue">Salvar senha e entrar</button><p class="help" id="nserr" role="alert" style="color:var(--bad)"></p></form>');
   document.getElementById('nsf').onsubmit=function(ev){ev.preventDefault();var a=document.getElementById('ns1').value,b=document.getElementById('ns2').value,er=document.getElementById('nserr');if(a!==b){er.textContent='As senhas não conferem.';return;}if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return;}
@@ -1754,9 +1757,9 @@ function revalidarDAS(){if(!db||!db.tasks||!db.procT||db.revalDAS1)return;var mu
 EX.revalidarDAS=revalidarDAS;
 
 /* ---------- atualização automática entre painel e portal ---------- */
-window.addEventListener('nxs-mesclou',function(){if(window.NXS&&NXS.modo)NXS.atualizar(function(){if(document.querySelector('dialog[open]'))return;var y=window.scrollY;render();window.scrollTo(0,y);});});
+window.addEventListener('nxs-mesclou',function(){if(window.NXS&&NXS.modo)NXS.atualizar(function(){if(!RQ_podeAtualizar())return;var y=window.scrollY;render();window.scrollTo(0,y);});});
 setInterval(function(){if(!real()||!window.NXS||!NXS.modo||document.visibilityState!=='visible')return;
-  if(document.querySelector('dialog[open]'))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+  if(!RQ_podeAtualizar())return;
   var antes=localStorage.getItem(NXS.chave);NXS.atualizar(function(){if(localStorage.getItem(NXS.chave)!==antes){var y=window.scrollY;render();window.scrollTo(0,y);}});},20000);
 
 /* ======================================================
@@ -3549,7 +3552,7 @@ var _shSOC=shell;shell=function(active,html){_shSOC(active,html);try{var a=root.
 /* versão nova publicada: recarrega o painel sozinho (quando ninguém estiver digitando ou com janela aberta),
    para nenhuma tela antiga continuar gravando com regras velhas */
 (function(){var marca=null,ult=Date.now(),pronta=false;['mousemove','keydown','click','touchstart','scroll'].forEach(function(ev){addEventListener(ev,function(){ult=Date.now();},{passive:true});});
-  var seguro=function(){try{if(document.querySelector('dialog[open]'))return false;if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return false;
+  var seguro=function(){try{if(!RQ_podeAtualizar())return false;
     if(window.NXS&&(NXS.agendado||Object.keys(NXS.pend||{}).length))return false;if(db&&(db.notas||[]).some(function(n){return /processando|enviando/.test(n.status||'');}))return false;
     return document.hidden||Date.now()-ult>180000;}catch(_){return false;}};
   var recarregar=function(){if(!seguro())return;var f=(window.NXS&&NXS.fila)||Promise.resolve();f.then(function(){setTimeout(function(){if(seguro())location.reload();},1500);});};

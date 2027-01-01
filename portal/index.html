@@ -31,7 +31,7 @@
 <script>window.NX_REAL=true;</script>
 <script src="/assets/ibs-anexo8.js?v=202701011530"></script><script src="/assets/store.js?v=202701011530"></script>
 <script src="/assets/auth.js?v=202612222310"></script>
-<script src="/assets/sync.js?v=202612311240"></script>
+<script src="/assets/sync.js?v=202701011620"></script>
 <script src="/assets/blog.js?v=202612222310"></script>
 <script src="/assets/rq-consult.js?v=202612260000"></script>
 <script src="/assets/rq-demo.js?v=202612260000"></script>
@@ -39,7 +39,10 @@
 <script src="/assets/analise.js?v=202612222310"></script>
 <script src="/assets/relatorios.js?v=202612222310"></script>
 <script src="/assets/nfse.js?v=202612222310"></script>
-<script>
+<script>window.RQ_sujo=0;document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.closest&&t.closest('form')&&!t.closest('dialog'))window.RQ_sujo=Date.now();},true);document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.closest&&t.closest('form')&&!t.closest('dialog'))window.RQ_sujo=Date.now();},true);
+document.addEventListener('submit',function(){window.RQ_sujo=0;},true);window.addEventListener('hashchange',function(){window.RQ_sujo=0;});
+window.RQ_podeAtualizar=function(){if(document.querySelector('dialog[open]'))return false;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return false;if(window.RQ_sujo&&Date.now()-window.RQ_sujo<30*60000)return false;return true;};
+
 (function(){
 NX.realMode=true;NX.useKey('rqs_cli_vazio');var db=NX.load(), e=NX.esc, S={cid:null,month:NX.ym(),filtro:'todos'};
 try{S.cid=sessionStorage.getItem('nx_client');}catch(x){}
@@ -546,7 +549,7 @@ function contratoPg(){var brl=function(n){return (Number(n)||0).toLocaleString('
         NXA.sb.rpc('assinar_contrato',{p_token:k.token,p_nome:d.get('nome'),p_doc:cpf,p_ua:navigator.userAgent}).then(function(x){if(x.error){box.querySelector('#sgm').textContent='Não foi possível assinar: '+x.error.message;return;}
           NXA.acesso('Assinou contrato','',S.cid);NX.toast('Contrato assinado. Obrigado!');contratoPg();});};});};});}
 /* atualização automática com o painel da equipe */
-setInterval(function(){if(!window.NXS||!NXS.modo||document.visibilityState!=='visible'||document.querySelector('dialog[open]'))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;var r=route();if(r==='financeiro'||r==='notas'||r==='contrato')return;
+setInterval(function(){if(!window.NXS||!NXS.modo||document.visibilityState!=='visible'||!RQ_podeAtualizar())return;var r=route();if(r==='financeiro'||r==='notas'||r==='contrato')return;
   var antes=localStorage.getItem(NXS.chave);NXS.atualizar(function(){if(localStorage.getItem(NXS.chave)!==antes){var y=window.scrollY;render();window.scrollTo(0,y);}});},20000);
 window.addEventListener('hashchange',render);
 window.NX_onSync=function(){if(route()==='financeiro'||route()==='notas')return;if(document.activeElement.tagName!=='INPUT')render();};
@@ -617,7 +620,7 @@ function usuariosEmp(){var c=me();
   document.getElementById('cuf').onsubmit=function(ev){ev.preventDefault();var nm=document.getElementById('cun').value.trim(),em=document.getElementById('cue').value.trim().toLowerCase(),nv=document.getElementById('cuv').value,st=document.getElementById('cust');st.textContent='Enviando convite…';
     NXA.convite(em,nm,'https://rqcontabilidade.com.br/portal/').then(function(o){if(o.error){st.textContent='Erro no convite: '+(/rate|limit|seconds/i.test(o.error.message)?'limite de e-mails atingido, tente em alguns minutos.':o.error.message);return;}
       setTimeout(function(){sbp.rpc('vincular_usuario',{p_empresa:S.cid,p_email:em,p_nivel:nv,p_nome:nm}).then(function(x){if(x.error){st.textContent='Convite enviado, mas não consegui vincular: '+x.error.message;return;}logCli('Convidou usuário',nm+' ('+NX.NIV_CLI[nv].nome+')');NX.toast('Convite enviado para '+em+'.');usuariosEmp();});},1500);});};}
-window.addEventListener('focus',function(){if(NXS.modo&&!document.querySelector('dialog[open]')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))NXS.atualizar(function(){render();});});
+window.addEventListener('focus',function(){if(NXS.modo&&RQ_podeAtualizar())NXS.atualizar(function(){render();});});
 
 render();
 })();
