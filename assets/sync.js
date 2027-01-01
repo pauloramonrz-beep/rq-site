@@ -171,5 +171,5 @@ var logOrig=NX.log;NX.log=function(db,o){logOrig(db,o);if(NX.realMode&&NXS.modo)
 /* ---------- abrir sessão real ---------- */
 NXS.iniciar=function(chave,db){NXS.chave=chave;NX.useKey(chave);localStorage.setItem(chave,JSON.stringify(db));};
 NXS.atualizar=function(cb){if(!NXS.modo)return;var pend=Object.keys(NXS.pend).length;if(pend||NXS.agendado){return;} /* nunca recarrega com alteração ainda não enviada */
-  NXS.fila.then(function(){var p=NXS.modo==='equipe'?NXS.carregarEquipe():NXS.carregarCliente(NXS._perfil,NXS._emps,NXS._atual);return p.then(function(db){localStorage.setItem(NXS.chave,JSON.stringify(db));cb&&cb();});}).catch(function(e){console.error(e);});};
+  NXS.fila.then(function(){var p=NXS.modo==='equipe'?NXS.carregarEquipe():NXS.carregarCliente(NXS._perfil,NXS._emps,NXS._atual);return p.then(function(db){try{localStorage.setItem(NXS.chave,JSON.stringify(db));}catch(x){NX.save(db);}cb&&cb();});}).catch(function(e){console.error(e);});};
 })();

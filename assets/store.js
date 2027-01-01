@@ -47,8 +47,12 @@
   }
   function save(db) {
     if (window.NX && NX.beforeSave) { try { NX.beforeSave(db); } catch (e) { console.error(e); } }
-    try { localStorage.setItem(KEY, JSON.stringify(db, (window.NX && NX.realMode) ? function (k, v) { return k === 'data' && typeof v === 'string' && v.indexOf('data:') === 0 ? undefined : v; } : undefined)); return true; }
-    catch (e) { alertBox('Espaço do protótipo cheio. Exclua arquivos grandes ou use “Restaurar dados de exemplo”.'); return false; }
+    var txt = JSON.stringify(db, (window.NX && NX.realMode) ? function (k, v) { return k === 'data' && typeof v === 'string' && v.indexOf('data:') === 0 ? undefined : v; } : undefined);
+    try { localStorage.setItem(KEY, txt); return true; }
+    catch (e) {
+      /* memória do navegador cheia: apaga as cópias de outras telas (portal visto pela equipe) e tenta de novo */
+      try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k !== KEY && /^rqs_(cli_|portal|demo)/.test(k)) localStorage.removeItem(k); } localStorage.setItem(KEY, txt); return true; } catch (e2) {}
+      alertBox(NX.realMode ? 'A memória deste navegador encheu, mas a alteração foi enviada ao servidor. Se algo não aparecer, recarregue a página.' : 'Espaço do protótipo cheio. Exclua arquivos grandes ou use “Restaurar dados de exemplo”.'); return false; }
   }
   function alertBox(msg) { if (window.NX && NX.toast) NX.toast(msg); }
 

@@ -28,9 +28,9 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/ibs-anexo8.js?v=202701011530"></script><script src="/assets/store.js?v=202701011530"></script>
+<script src="/assets/ibs-anexo8.js?v=202701011530"></script><script src="/assets/store.js?v=202701011635"></script>
 <script src="/assets/auth.js?v=202612222310"></script>
-<script src="/assets/sync.js?v=202701011620"></script>
+<script src="/assets/sync.js?v=202701011635"></script>
 <script src="/assets/explorer.js?v=202612222310"></script>
 <script src="/assets/fin-export.js?v=202612222310"></script>
 <script src="/assets/blog.js?v=202612222310"></script>
@@ -3393,7 +3393,7 @@ function socResumo(p){var T=SOC_TIPOS[p.tipo],pr=socProg(p),at=socAtual(p),r=sta
   return {tipo:p.tipo,tipoNome:T.nome,empresa:p.empresa,cidade:p.cidade||'',natureza:p.natureza||'',inicio:p.inicio,previsao:socPrevisao(p),concluida:socConcluido(p),concluidaEm:p.concluidoEm||'',pct:pr.pct,etapaAtual:at?at.nome:'',recado:p.recado||'',resp:socNome1(r&&r.nome),
     etapas:p.etapas.map(function(x){return {nome:x.nome,sit:x.sit,concl:x.concl||'',recado:x.recado||''};}),fichaEm:p.fichaEm||'',entrega:(p.entrega||[]).map(function(x){return {titulo:x.titulo,nome:x.nome,path:x.path,em:x.em};}),atualizado:new Date().toISOString(),codigo:socCodigo(p)};}
 function socPublicar(p){if(!p||!p.token||!p.tokenAtivo||p.excluido||!window.NXA||!NXA.sb||!NX.realMode)return Promise.resolve();
-  return NXA.sb.from('aberturas_publicas').upsert({token:p.token,dados:socResumo(p),atualizado_em:new Date().toISOString(),criado_por:socUid()}).then(function(r){if(r.error)console.warn('[societário] resumo',r.error.message);});}
+  return NXA.sb.from('aberturas_publicas').upsert({token:p.token,dados:socResumo(p),atualizado_em:new Date().toISOString(),criado_por:socUid()}).then(function(r){if(r.error){console.warn('[societário] resumo',r.error.message);NX.toast('Não foi possível atualizar o link do cliente: '+r.error.message);}});}
 function socDespublicar(tok){if(!tok||!window.NXA||!NXA.sb||!NX.realMode)return;NXA.sb.from('aberturas_publicas').delete().eq('token',tok).then(function(){});}
 function socSalvar(p){p.atualizado=new Date().toISOString();socSincTarefa(p);persist();socPublicar(p);}
 /* tarefa na agenda do responsável */
