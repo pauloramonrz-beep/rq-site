@@ -12,7 +12,7 @@
   R.FAIXAS = [180000, 360000, 720000, 1800000, 3600000, 4800000];
 
   R.de = function (db, cid) { db.consult = db.consult || {}; var c = db.consult[cid] = db.consult[cid] || {}; c.numeros = c.numeros || []; c.coment = c.coment || {}; c.estudos = c.estudos || []; c.recs = c.recs || []; return c; };
-  R.consultor = function (db, cid) { var c = R.de(db, cid), s = (db.staff || []).filter(function (x) { return x.id === c.consultor; })[0]; return s || (db.staff || [])[0] || null; };
+  R.consultor = function (db, cid) { var c = R.de(db, cid), s = (db.staff || []).filter(function (x) { return x.id === c.consultor; })[0]; if (s) return s; /* sem consultor definido: Consultoria é do Ricardo */ var ric = (db.staff || []).filter(function (x) { return /^ricardo/i.test(x.nome || '') && x.ativo !== false; })[0]; return ric || (db.staff || [])[0] || null; };
 
   /* dados de exemplo só no protótipo */
   R.seed = function (db) {
