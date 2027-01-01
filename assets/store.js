@@ -257,13 +257,16 @@ NX.multiUserForm=function(){var row=function(i){return '<div class="mu-row" styl
     '17.19':{nbs:['1.1302.21.00','1.1302.22.00','1.1302.23.00'],ind:['100301'],cct:'200052'},
     '17.20':{nbs:['1.0905.50.00','1.0905.70.00','1.1401.12.00'],ind:['100301'],cct:'200052'},
     '17.24':{nbs:['1.2205.14.00'],ind:['030101','030102','100301'],cct:'000001'}};
+  (function(){var A=window.IBS_ANEXO8||{},o={};Object.keys(NX.IBS_SUG).forEach(function(k){var p=k.split('.');o[(p[0].length<2?'0':'')+k]=NX.IBS_SUG[k];});NX.IBS_SUG=Object.assign({},A,o,{});Object.keys(A).forEach(function(k){if(!o[k])NX.IBS_SUG[k]=A[k];});})();
   NX.fmtNBS=function(x){x=String(x||'').replace(/\D/g,'');return x.length===9?x.replace(/(\d)(\d{4})(\d{2})(\d{2})/,'$1.$2.$3.$4'):x;};
   /* Simples Nacional/MEI: obrigatório a partir de 01/01/2027 (Res. CGSN 191/2026). modo: auto | sim | nao */
-  NX.ibsAtivo=function(cfg,dCompet){var m=(cfg&&cfg.modo)||'auto';return m==='sim';}; /* automático: nunca trava a emissão. Presumido/Real mandam o IBS/CBS quando a ficha tem os códigos (ver ibsDps); Simples só destaca se optar (modo 'sim', Simples híbrido) */
-  /* devolve {cNBS, ibscbs} para a DPS, null se não vai o grupo, ou {erro} se falta configurar */
-  NX.ibsDps=function(cfg,serv,dCompet,regime){if(!NX.ibsAtivo(cfg,dCompet)){if(regime&&regime!=='SN'&&regime!=='MEI'&&((cfg&&cfg.modo)||'auto')!=='nao'){var r0=NX.ibsDps(Object.assign({},cfg,{modo:'sim'}),serv,dCompet);if(r0&&!r0.erro)return r0;} /* Presumido/Real: manda o grupo quando os códigos estão configurados; sem eles a nota ainda é aceita em 2026 */var nb0=String((((cfg&&cfg.serv)||{})[serv]||{}).nbs||'').replace(/\D/g,'');return nb0.length===9?{cNBS:nb0}:null;}var x=((cfg&&cfg.serv)||{})[serv]||{},sg=NX.IBS_SUG[serv]||{},nbs=String(x.nbs||'').replace(/\D/g,''),ind=x.ind||(sg.ind&&sg.ind.length===1?sg.ind[0]:''),cct=String(x.cct||sg.cct||'').replace(/\D/g,''),cst=cct.slice(0,3);
-    if(nbs.length!==9||ind.length!==6||cct.length!==6)return {erro:'Os códigos de IBS/CBS do serviço '+serv+' ainda não foram configurados pela RQ (NBS, indicador da operação e classificação tributária). Fale com a equipe para liberar a emissão.'};
-    return {cNBS:nbs,ibscbs:{cIndOp:ind,CST:cst,cClassTrib:cct}};};
+  NX.ibsAtivo=function(cfg){return ((cfg&&cfg.modo)||'auto')!=='nao';}; /* desde 01/2027 todos os clientes mandam IBS/CBS; só 'nao' desliga (caso excepcional) */
+  NX.ibsCodigos=function(cfg,serv){var x=((cfg&&cfg.serv)||{})[serv]||{},sg=NX.IBS_SUG[serv]||{},d=function(v){return String(v||'').replace(/\D/g,'');};
+    return {nbs:d(x.nbs||(sg.nbs||[])[0]),ind:d(x.ind||(sg.ind||[])[0]),cct:d(x.cct||sg.cct)};};
+  NX.ibsDps=function(cfg,serv,dCompet,regime){var k=NX.ibsCodigos(cfg,serv);
+    if(!NX.ibsAtivo(cfg))return k.nbs.length===9?{cNBS:k.nbs}:null;
+    if(k.nbs.length!==9||k.ind.length!==6||k.cct.length!==6)return {erro:'O serviço '+serv+' não tem os códigos de IBS/CBS (NBS, indicador da operação e classificação tributária) e não está na tabela oficial de correlação. Configure na ficha do cliente.'};
+    return {cNBS:k.nbs,ibscbs:{cIndOp:k.ind,CST:k.cct.slice(0,3),cClassTrib:k.cct}};};
   NX.servNome=function(cod){var x=NX.LC116.filter(function(s){return s[0]===cod;})[0];return x?x[1]:cod;};
   /* mensagens com anexo */
   NX.msgHTML=function(m,mine,quem){var e=NX.esc;return '<div class="msg '+(mine?'me':'them')+'">'+(m.anexo?'':e(m.texto))+(m.anexo?'<button type="button" class="msg-anx" data-anx="'+e(m.anexo.id)+'">'+(m.anexo.img?'<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>':'<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.5-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8l7.9-7.9"/></svg>')+' '+e(m.anexo.nome)+'</button>'+(m.texto&&!/^📎|^🖼/.test(m.texto)&&m.texto!==m.anexo.nome?'<div>'+e(m.texto)+'</div>':''):'')+'<small>'+quem+' · '+NX.ftime(m.em)+'</small></div>';};
